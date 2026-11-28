@@ -101,34 +101,146 @@ class CajaModel {
         return $stmt->fetchAll();
     }
 
-    public function registrarPago(int $idPedido, int $idTurno, string $metodo, float $monto): bool {
-        $this->pdo->beginTransaction();
-        try {
-            $stmt = $this->pdo->prepare(
-                "INSERT INTO pagos (id_pedido, id_turno, metodo, monto) VALUES (:id_pedido, :id_turno, :metodo, :monto)"
-            );
-            $stmt->execute([
-                ':id_pedido' => $idPedido,
-                ':id_turno'  => $idTurno,
-                ':metodo'    => $metodo,
-                ':monto'     => $monto,
-            ]);
+    
+public function registrarPago(
+    int $idPedido,
+    int $idTurno,
+    string $metodo,
+    float $monto
+): bool {
 
-            $stmtUpd = $this->pdo->prepare(
-                "UPDATE pedidos SET id_turno = :id_turno WHERE id_pedido = :id_pedido AND id_turno IS NULL"
-            );
-            $stmtUpd->execute([
-                ':id_turno'  => $idTurno,
-                ':id_pedido' => $idPedido,
-            ]);
-
-            $this->pdo->commit();
-            return true;
-        } catch (Throwable $e) {
-            $this->pdo->rollBack();
-            throw $e;
-        }
+    if (
+        $idPedido <= 0 ||
+        $idTurno <= 0 ||
+        !is_finite($monto) ||
+        $monto < 0.01 ||
+        !in_array(
+            $metodo,
+            ['efectivo', 'tarjeta', 'transferencia'],
+            true
+        )
+    ) {
+        throw new RuntimeException('Datos de pago inválidos.');
     }
+
+    $this->pdo->beginTransaction();
+
+    try {
+
+        // Verificar que el turno siga abierto.
+        $stmt = $this->pdo->prepare(
+            "SELECT id_turno
+             FROM turnos_caja
+             WHERE id_turno = :turno
+               AND estado = 'abierto'
+             FOR UPDATE"
+        );
+
+        $stmt->execute([':turno' => $idTurno]);
+
+        if (!$stmt->fetch()) {
+            throw new RuntimeException(
+                'El turno de caja ya no está abierto.'
+            );
+        }
+
+        // Bloquear el pedido mientras se registra el pago.
+        $stmt = $this->pdo->prepare(
+            "SELECT id_pedido, total, estado
+             FROM pedidos
+             WHERE id_pedido = :pedido
+             FOR UPDATE"
+        );
+
+        $stmt->execute([':pedido' => $idPedido]);
+
+        $pedido = $stmt->fetch();
+
+        if (!$pedido || $pedido['estado'] === 'cancelado') {
+            throw new RuntimeException(
+                'El pedido no existe o está cancelado.'
+            );
+        }
+
+        // Calcular el saldo real desde la base de datos.
+        $stmt = $this->pdo->prepare(
+            "SELECT COALESCE(SUM(monto), 0)
+             FROM pagos
+             WHERE id_pedido = :pedido"
+        );
+
+        $stmt->execute([':pedido' => $idPedido]);
+
+        $pagado = (float)$stmt->fetchColumn();
+
+        // Trabajar en centavos para comparar importes.
+        $totalCentavos = (int)round(
+            (float)$pedido['total'] * 100
+        );
+
+        $pagadoCentavos = (int)round($pagado * 100);
+        $montoCentavos = (int)round($monto * 100);
+
+        $restanteCentavos =
+            $totalCentavos - $pagadoCentavos;
+
+        if (
+            $restanteCentavos <= 0 ||
+            $montoCentavos <= 0 ||
+            $montoCentavos > $restanteCentavos
+        ) {
+            throw new RuntimeException(
+                'El monto supera el saldo pendiente.'
+            );
+        }
+
+        // Registrar el pago.
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO pagos
+                (id_pedido, id_turno, metodo, monto)
+             VALUES
+                (:pedido, :turno, :metodo, :monto)"
+        );
+
+        $stmt->execute([
+            ':pedido' => $idPedido,
+            ':turno' => $idTurno,
+            ':metodo' => $metodo,
+            ':monto' => number_format(
+                $montoCentavos / 100,
+                2,
+                '.',
+                ''
+            )
+        ]);
+
+        // Asociar el pedido con el turno, si corresponde.
+        $stmt = $this->pdo->prepare(
+            "UPDATE pedidos
+             SET id_turno = :turno
+             WHERE id_pedido = :pedido
+               AND id_turno IS NULL"
+        );
+
+        $stmt->execute([
+            ':turno' => $idTurno,
+            ':pedido' => $idPedido
+        ]);
+
+        $this->pdo->commit();
+
+        return true;
+
+    } catch (Throwable $e) {
+
+        if ($this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+
+        throw $e;
+    }
+}
+
 
     public function obtenerDatosTicket(int $idPedido): ?array {
         $stmtPed = $this->pdo->prepare(

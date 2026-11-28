@@ -197,3 +197,29 @@ td .form-inline input[type="number"] {
         margin: 0 1rem 1rem;
     }
 }
+
+/* Encabezado del turno */
+
+.encabezado-seccion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.encabezado-seccion h2 {
+    margin: 0;
+}
+
+.encabezado-seccion a {
+    color: #a8321b;
+    font-size: .9rem;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.encabezado-seccion a:hover {
+    text-decoration: underline;
+}
