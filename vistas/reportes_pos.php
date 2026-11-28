@@ -21,7 +21,7 @@ $porProducto = $modelo->ventasPorProducto($fechaInicio, $fechaFin);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MipiWeb POS - Reportes de Ventas</title>
-    <link rel="stylesheet" href="assets/css/reportes.css">
+    <link rel="stylesheet" href="assets/css/reporte_ventas.css">
 </head>
 <body>
     <header class="top-bar">

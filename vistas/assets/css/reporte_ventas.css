@@ -1,0 +1,180 @@
+
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: sans-serif;
+    margin: 0;
+    background: #f8f9fa;
+    color: #333;
+}
+
+/* Encabezado */
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem;
+}
+
+.top-bar h1 {
+    margin: 0;
+    font-size: 1.7rem;
+}
+
+.top-bar a {
+    color: #a8321b;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.top-bar a:hover {
+    text-decoration: underline;
+}
+
+/* Contenedores */
+
+.card {
+    background: #fff;
+    margin: 0 2rem 1.5rem;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    overflow-x: auto;
+}
+
+.card h2 {
+    margin: 0 0 1.2rem;
+    font-size: 1.3rem;
+}
+
+/* Filtros por fechas */
+
+.form-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.form-inline label {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    font-size: .85rem;
+    font-weight: bold;
+}
+
+.form-inline input {
+    padding: .5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font: inherit;
+}
+
+button {
+    padding: .6rem 1.2rem;
+    background: #a8321b;
+    color: #fff;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #842715;
+}
+
+/* Resumen general */
+
+.resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0 2rem 1.5rem;
+}
+
+.resumen-grid .card {
+    margin: 0;
+}
+
+.resumen-grid h3 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+}
+
+.resumen-grid p {
+    margin: .5rem 0;
+}
+
+.resumen-grid strong {
+    font-size: 1.6rem;
+    color: #a8321b;
+}
+
+.resumen-grid small {
+    color: #666;
+}
+
+/* Tablas */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: .7rem;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    background: #f1f5f9;
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: #f8f9fa;
+}
+
+/* Valores importantes */
+
+td strong {
+    font-weight: bold;
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 600px) {
+
+    .top-bar {
+        margin: 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .card {
+        margin: 0 1rem 1rem;
+        padding: 1rem;
+    }
+
+    .resumen-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 0 1rem 1rem;
+    }
+
+    .form-inline {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

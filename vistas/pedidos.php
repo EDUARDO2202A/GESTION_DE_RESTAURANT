@@ -12,6 +12,8 @@ $mesas = $modelo->listarMesas();
 $productos = $modelo->listarProductosDisponibles();
 $pedidos = $modelo->listarPedidosActivos();
 
+/* Mensajes del sistema */
+
 $oks = [
     'mesa_creada' => 'Mesa agregada correctamente.',
     'mesa_estado' => 'Estado de la mesa actualizado.',
@@ -50,15 +52,18 @@ function escaparPedido($valor): string {
           content="width=device-width, initial-scale=1.0">
 
     <title>MipiWeb POS - Pedidos y Mesas</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
-      rel="stylesheet">
+    <link rel="stylesheet"
+          href="assets/css/pedidos.css">
 
-    <link rel="stylesheet" href="assets/css/pedidos.css">
+    <script src="../assets/pedidos_pos.js" defer></script>
 </head>
 
 <body>
+
+<!-- ===================================== -->
+<!-- ENCABEZADO -->
+<!-- ===================================== -->
 
 <header class="top-bar">
 
@@ -70,31 +75,336 @@ function escaparPedido($valor): string {
 
 </header>
 
+
+<!-- ===================================== -->
+<!-- MENSAJES -->
+<!-- ===================================== -->
+
 <?php if ($msgOk): ?>
+
     <p class="msg-ok">
         <?= escaparPedido($msgOk) ?>
     </p>
+
 <?php endif; ?>
 
 <?php if ($msgError): ?>
+
     <p class="msg-error">
         <?= escaparPedido($msgError) ?>
     </p>
+
 <?php endif; ?>
 
 
-<!-- ====================================== -->
-<!-- SECCIÓN DE MESAS -->
-<!-- ====================================== -->
+<!-- ===================================== -->
+<!-- NAVEGACIÓN RÁPIDA -->
+<!-- ===================================== -->
 
-<section class="card">
+<nav class="acciones-pos">
 
-    <h2>Mesas</h2>
+    <button
+        type="button"
+        data-panel="panel-pedidos"
+        aria-controls="panel-pedidos"
+        aria-expanded="false">
+
+        Pedidos activos (<?= count($pedidos) ?>)
+
+    </button>
+
+    <button
+        type="button"
+        data-panel="panel-mesas"
+        aria-controls="panel-mesas"
+        aria-expanded="false">
+
+        Administrar mesas
+
+    </button>
+
+</nav>
+
+
+<!-- ===================================== -->
+<!-- PANEL: PEDIDOS ACTIVOS -->
+<!-- ===================================== -->
+
+<section
+    id="panel-pedidos"
+    class="panel-extra"
+    hidden>
+
+    <div class="panel-titulo">
+
+        <h2>Pedidos activos</h2>
+
+        <button
+            type="button"
+            class="cerrar-panel">
+            Cerrar
+        </button>
+
+    </div>
+
+    <?php if (empty($pedidos)): ?>
+
+        <p>No hay pedidos activos actualmente.</p>
+
+    <?php else: ?>
+
+        <?php foreach ($pedidos as $ped): ?>
+
+            <?php
+
+            $detalles = $modelo->obtenerDetallesPedido(
+                (int)$ped['id_pedido']
+            );
+
+            ?>
+
+            <article class="pedido-activo">
+
+                <!-- Número y estado -->
+
+                <div class="pedido-encabezado">
+
+                    <strong>
+                        Pedido #<?= (int)$ped['id_pedido'] ?>
+                    </strong>
+
+                    <span>
+                        <?= escaparPedido(
+                            str_replace('_', ' ', ucfirst($ped['estado']))
+                        ) ?>
+                    </span>
+
+                </div>
+
+
+                <!-- Tipo de pedido -->
+
+                <p>
+
+                    <?php if ($ped['tipo'] === 'mesa'): ?>
+
+                        En mesa
+
+                        <?php if (!empty($ped['numero_mesa'])): ?>
+
+                            #<?= (int)$ped['numero_mesa'] ?>
+
+                        <?php endif; ?>
+
+                    <?php elseif ($ped['tipo'] === 'en_linea'): ?>
+
+                        A domicilio
+
+                    <?php else: ?>
+
+                        Para llevar
+
+                    <?php endif; ?>
+
+                </p>
+
+
+                <!-- Productos -->
+
+                <ul>
+
+                    <?php foreach ($detalles as $detalle): ?>
+
+                        <li>
+
+                            <?= (int)$detalle['cantidad'] ?> ×
+
+                            <?= escaparPedido(
+                                $detalle['producto']
+                            ) ?>
+
+                            <?php if (!empty($detalle['observaciones'])): ?>
+
+                                <small>
+                                    <?= escaparPedido(
+                                        $detalle['observaciones']
+                                    ) ?>
+                                </small>
+
+                            <?php endif; ?>
+
+                        </li>
+
+                    <?php endforeach; ?>
+
+                </ul>
+
+
+                <!-- Notas generales -->
+
+                <?php if (!empty($ped['notas'])): ?>
+
+                    <p>
+                        <strong>Notas:</strong>
+
+                        <?= escaparPedido($ped['notas']) ?>
+                    </p>
+
+                <?php endif; ?>
+
+
+                <!-- Datos de entrega -->
+
+                <?php if ($ped['tipo'] === 'en_linea'): ?>
+
+                    <details>
+
+                        <summary>
+                            Ver datos de entrega
+                        </summary>
+
+                        <p>
+                            <strong>Cliente:</strong>
+
+                            <?= escaparPedido(
+                                $ped['nombre_contacto'] ?? 'No registrado'
+                            ) ?>
+                        </p>
+
+                        <p>
+                            <strong>Teléfono:</strong>
+
+                            <?= escaparPedido(
+                                $ped['telefono'] ?? 'No registrado'
+                            ) ?>
+                        </p>
+
+                        <p>
+                            <strong>Dirección:</strong>
+
+                            <?= nl2br(escaparPedido(
+                                $ped['direccion'] ?? 'No registrada'
+                            )) ?>
+                        </p>
+
+                        <?php if (!empty($ped['referencias'])): ?>
+
+                            <p>
+                                <strong>Referencias:</strong>
+
+                                <?= nl2br(escaparPedido(
+                                    $ped['referencias']
+                                )) ?>
+                            </p>
+
+                        <?php endif; ?>
+
+                    </details>
+
+                <?php endif; ?>
+
+
+                <!-- Total y estado -->
+
+                <div class="pedido-pie">
+
+                    <strong>
+                        $<?= number_format(
+                            (float)$ped['total'],
+                            2
+                        ) ?>
+                    </strong>
+
+                    <form
+                        action="../controladores/PedidoController.php"
+                        method="POST"
+                        class="form-estado">
+
+                        <input
+                            type="hidden"
+                            name="accion"
+                            value="estado_pedido">
+
+                        <input
+                            type="hidden"
+                            name="id_pedido"
+                            value="<?= (int)$ped['id_pedido'] ?>">
+
+                        <select name="estado">
+
+                            <?php
+
+                            $estados = [
+                                'recibido' => 'Recibido',
+                                'en_preparacion' => 'En preparación',
+                                'listo' => 'Listo',
+                                'entregado' => 'Entregado',
+                                'cancelado' => 'Cancelado'
+                            ];
+
+                            ?>
+
+                            <?php foreach ($estados as $valor => $texto): ?>
+
+                                <option
+                                    value="<?= escaparPedido($valor) ?>"
+                                    <?= $ped['estado'] === $valor
+                                        ? 'selected'
+                                        : '' ?>>
+
+                                    <?= escaparPedido($texto) ?>
+
+                                </option>
+
+                            <?php endforeach; ?>
+
+                        </select>
+
+                        <button type="submit">
+                            Actualizar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        <?php endforeach; ?>
+
+    <?php endif; ?>
+
+</section>
+
+
+<!-- ===================================== -->
+<!-- PANEL: ADMINISTRAR MESAS -->
+<!-- ===================================== -->
+
+<section
+    id="panel-mesas"
+    class="panel-extra"
+    hidden>
+
+    <div class="panel-titulo">
+
+        <h2>Administrar mesas</h2>
+
+        <button
+            type="button"
+            class="cerrar-panel">
+            Cerrar
+        </button>
+
+    </div>
+
+
+    <!-- Agregar mesa -->
 
     <form
         action="../controladores/PedidoController.php"
         method="POST"
-        class="form-inline">
+        class="form-mesa">
 
         <input
             type="hidden"
@@ -102,23 +412,27 @@ function escaparPedido($valor): string {
             value="crear_mesa">
 
         <label>
-            Número de mesa:
+
+            Número de mesa
 
             <input
                 type="number"
                 name="numero"
                 min="1"
                 required>
+
         </label>
 
         <label>
-            Capacidad:
+
+            Capacidad
 
             <input
                 type="number"
                 name="capacidad"
                 min="1"
                 required>
+
         </label>
 
         <button type="submit">
@@ -127,94 +441,100 @@ function escaparPedido($valor): string {
 
     </form>
 
-    <?php if (empty($mesas)): ?>
 
-        <p>No hay mesas registradas todavía.</p>
+    <!-- Mesas existentes -->
 
-    <?php else: ?>
+    <div class="lista-mesas">
 
-        <div class="mesas-grid">
+        <?php if (empty($mesas)): ?>
+
+            <p>No hay mesas registradas.</p>
+
+        <?php else: ?>
 
             <?php foreach ($mesas as $mesa): ?>
 
-                <article class="mesa-item mesa-<?= escaparPedido($mesa['estado']) ?>">
+                <form
+                    action="../controladores/PedidoController.php"
+                    method="POST"
+                    class="mesa-fila">
 
-                    <h3>
-                        Mesa #<?= (int)$mesa['numero'] ?>
-                    </h3>
+                    <input
+                        type="hidden"
+                        name="accion"
+                        value="estado_mesa">
 
-                    <p>
-                        Capacidad:
-                        <?= (int)$mesa['capacidad'] ?>
-                        personas
-                    </p>
+                    <input
+                        type="hidden"
+                        name="id_mesa"
+                        value="<?= (int)$mesa['id_mesa'] ?>">
 
-                    <p>
-                        Estado:
+                    <div>
+
                         <strong>
-                            <?= escaparPedido(ucfirst($mesa['estado'])) ?>
+                            Mesa #<?= (int)$mesa['numero'] ?>
                         </strong>
-                    </p>
 
-                    <form
-                        action="../controladores/PedidoController.php"
-                        method="POST">
+                        <small>
+                            <?= (int)$mesa['capacidad'] ?>
+                            personas
+                        </small>
 
-                        <input
-                            type="hidden"
-                            name="accion"
-                            value="estado_mesa">
+                    </div>
 
-                        <input
-                            type="hidden"
-                            name="id_mesa"
-                            value="<?= (int)$mesa['id_mesa'] ?>">
+                    <select name="estado">
 
-                        <select name="estado">
+                        <?php
 
-                            <option value="libre"
-                                <?= $mesa['estado'] === 'libre' ? 'selected' : '' ?>>
-                                Libre
+                        $estadosMesa = [
+                            'libre' => 'Libre',
+                            'ocupada' => 'Ocupada',
+                            'reservada' => 'Reservada'
+                        ];
+
+                        ?>
+
+                        <?php foreach ($estadosMesa as $valor => $texto): ?>
+
+                            <option
+                                value="<?= escaparPedido($valor) ?>"
+                                <?= $mesa['estado'] === $valor
+                                    ? 'selected'
+                                    : '' ?>>
+
+                                <?= escaparPedido($texto) ?>
+
                             </option>
 
-                            <option value="ocupada"
-                                <?= $mesa['estado'] === 'ocupada' ? 'selected' : '' ?>>
-                                Ocupada
-                            </option>
+                        <?php endforeach; ?>
 
-                            <option value="reservada"
-                                <?= $mesa['estado'] === 'reservada' ? 'selected' : '' ?>>
-                                Reservada
-                            </option>
+                    </select>
 
-                        </select>
+                    <button type="submit">
+                        Guardar
+                    </button>
 
-                        <button type="submit">
-                            Cambiar
-                        </button>
-
-                    </form>
-
-                </article>
+                </form>
 
             <?php endforeach; ?>
 
-        </div>
+        <?php endif; ?>
 
-    <?php endif; ?>
+    </div>
 
 </section>
 
 
-<!-- ====================================== -->
-<!-- REGISTRAR NUEVO PEDIDO -->
-<!-- ====================================== -->
+<!-- ===================================== -->
+<!-- ÁREA PRINCIPAL: NUEVO PEDIDO -->
+<!-- ===================================== -->
 
-<section class="card">
+<main class="nuevo-pedido">
 
-    <h2>Nuevo Pedido</h2>
+    <h2>Nuevo pedido</h2>
 
     <form
+        id="form-nuevo-pedido"
         action="../controladores/PedidoController.php"
         method="POST">
 
@@ -223,12 +543,20 @@ function escaparPedido($valor): string {
             name="accion"
             value="crear_pedido">
 
-        <div>
+
+        <!-- Datos del pedido -->
+
+        <div class="datos-pedido">
 
             <label>
-                Tipo de pedido:
 
-                <select name="tipo" required>
+                Tipo de pedido
+
+                <select
+                    name="tipo"
+                    id="tipo-pedido"
+                    required>
+
                     <option value="mesa">
                         En mesa
                     </option>
@@ -236,24 +564,31 @@ function escaparPedido($valor): string {
                     <option value="para_llevar">
                         Para llevar
                     </option>
+
                 </select>
 
             </label>
 
-            <label>
-                Mesa (solo si es pedido en mesa):
 
-                <select name="id_mesa">
+            <label id="campo-mesa">
+
+                Mesa
+
+                <select
+                    name="id_mesa"
+                    id="mesa-pedido">
 
                     <option value="">
-                        -- Seleccionar mesa --
+                        Seleccionar mesa
                     </option>
 
                     <?php foreach ($mesas as $mesa): ?>
 
-                        <option value="<?= (int)$mesa['id_mesa'] ?>">
+                        <option
+                            value="<?= (int)$mesa['id_mesa'] ?>">
 
                             Mesa #<?= (int)$mesa['numero'] ?>
+
                             (<?= escaparPedido($mesa['estado']) ?>)
 
                         </option>
@@ -264,320 +599,203 @@ function escaparPedido($valor): string {
 
             </label>
 
+
             <label>
-                Notas generales:
+
+                Notas generales
 
                 <input
                     type="text"
                     name="notas"
-                    placeholder="Ej. Sin picante, prioridad...">
+                    placeholder="Opcional">
+
             </label>
 
         </div>
 
-        <table>
 
-            <thead>
-                <tr>
-                    <th>Categoría</th>
-                    <th>Producto</th>
-                    <th>Precio</th>
-                    <th>Cantidad</th>
-                    <th>Observaciones</th>
-                </tr>
-            </thead>
+        <!-- Área de venta -->
 
-            <tbody>
-
-                <?php foreach ($productos as $producto): ?>
-
-                    <tr>
-
-                        <td>
-                            <?= escaparPedido($producto['categoria']) ?>
-                        </td>
-
-                        <td>
-                            <?= escaparPedido($producto['nombre']) ?>
-                        </td>
-
-                        <td>
-                            $<?= number_format(
-                                (float)$producto['precio'],
-                                2
-                            ) ?>
-                        </td>
-
-                        <td>
-                            <input
-                                type="number"
-                                name="cantidad[<?= (int)$producto['id_producto'] ?>]"
-                                min="0"
-                                value="0">
-                        </td>
-
-                        <td>
-                            <input
-                                type="text"
-                                name="observaciones[<?= (int)$producto['id_producto'] ?>]"
-                                placeholder="Ej. Sin cebolla">
-                        </td>
-
-                    </tr>
-
-                <?php endforeach; ?>
-
-            </tbody>
-
-        </table>
-
-        <button type="submit">
-            Registrar pedido
-        </button>
-
-    </form>
-
-</section>
+        <div class="area-venta">
 
 
-<!-- ====================================== -->
-<!-- PEDIDOS ACTIVOS -->
-<!-- ====================================== -->
+            <!-- ========================== -->
+            <!-- CATÁLOGO -->
+            <!-- ========================== -->
 
-<section class="card">
+            <section class="catalogo">
 
-    <h2>Pedidos Activos</h2>
+                <h3>Productos</h3>
 
-    <?php if (empty($pedidos)): ?>
+                <input
+                    type="search"
+                    id="buscar-producto"
+                    placeholder="Buscar producto..."
+                    aria-label="Buscar producto">
 
-        <p>No hay pedidos activos actualmente.</p>
+                <div class="lista-productos">
 
-    <?php else: ?>
+                    <?php if (empty($productos)): ?>
 
-        <table>
+                        <p>
+                            No hay productos disponibles.
+                        </p>
 
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Tipo / Mesa / Entrega</th>
-                    <th>Detalle</th>
-                    <th>Notas</th>
-                    <th>Total</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
+                    <?php else: ?>
 
-            <tbody>
+                        <?php foreach ($productos as $producto): ?>
 
-                <?php foreach ($pedidos as $ped): ?>
+                            <article
+                                class="producto-fila"
+                                data-nombre="<?= escaparPedido(
+                                    $producto['nombre']
+                                ) ?>"
+                                data-categoria="<?= escaparPedido(
+                                    $producto['categoria']
+                                ) ?>"
+                                data-precio="<?= escaparPedido(
+                                    $producto['precio']
+                                ) ?>">
 
-                    <?php
-                        $detalles = $modelo->obtenerDetallesPedido(
-                            (int)$ped['id_pedido']
-                        );
-                    ?>
 
-                    <tr>
+                                <!-- Información -->
 
-                        <!-- ID -->
-                        <td>
-                            #<?= (int)$ped['id_pedido'] ?>
-                        </td>
+                                <div class="producto-info">
 
-                        <!-- TIPO Y DATOS DE ENTREGA -->
-                        <td>
-
-                            <strong>
-                                <?php
-                                    if ($ped['tipo'] === 'en_linea') {
-                                        echo 'A domicilio';
-                                    } elseif ($ped['tipo'] === 'mesa') {
-                                        echo 'En mesa';
-                                    } else {
-                                        echo 'Para llevar';
-                                    }
-                                ?>
-                            </strong>
-
-                            <br>
-
-                            <?php if (!empty($ped['numero_mesa'])): ?>
-
-                                Mesa #<?= (int)$ped['numero_mesa'] ?>
-
-                                <br>
-
-                            <?php endif; ?>
-
-                            <?php if ($ped['tipo'] === 'en_linea'): ?>
-
-                                <div class="datos-entrega">
-
-                                    <h4>Datos de entrega</h4>
-
-                                    <p>
-                                        <strong>Cliente:</strong>
+                                    <strong>
                                         <?= escaparPedido(
-                                            $ped['nombre_contacto'] ?? 'No registrado'
+                                            $producto['nombre']
                                         ) ?>
-                                    </p>
+                                    </strong>
 
-                                    <p>
-                                        <strong>Teléfono:</strong>
+                                    <small>
+
                                         <?= escaparPedido(
-                                            $ped['telefono'] ?? 'No registrado'
+                                            $producto['categoria']
                                         ) ?>
-                                    </p>
 
-                                    <p>
-                                        <strong>Dirección:</strong>
-                                        <?= nl2br(escaparPedido(
-                                            $ped['direccion'] ?? 'No registrada'
-                                        )) ?>
-                                    </p>
+                                        ·
 
-                                    <?php if (!empty($ped['referencias'])): ?>
+                                        $<?= number_format(
+                                            (float)$producto['precio'],
+                                            2
+                                        ) ?>
 
-                                        <p>
-                                            <strong>Referencias:</strong>
-                                            <?= nl2br(escaparPedido(
-                                                $ped['referencias']
-                                            )) ?>
-                                        </p>
-
-                                    <?php endif; ?>
+                                    </small>
 
                                 </div>
 
-                            <?php else: ?>
 
-                                <small>
-                                    <?= escaparPedido(
-                                        $ped['mesero'] ?? 'Sin asignar'
-                                    ) ?>
-                                </small>
+                                <!-- Control de cantidad -->
 
-                            <?php endif; ?>
+                                <div class="cantidad-control">
 
-                        </td>
+                                    <button
+                                        type="button"
+                                        class="btn-restar"
+                                        aria-label="Restar <?= escaparPedido(
+                                            $producto['nombre']
+                                        ) ?>">
 
-                        <!-- PRODUCTOS -->
-                        <td>
+                                        −
 
-                            <ul>
+                                    </button>
 
-                                <?php foreach ($detalles as $detalle): ?>
+                                    <input
+                                        type="number"
+                                        class="cantidad"
+                                        name="cantidad[<?= (int)$producto['id_producto'] ?>]"
+                                        value="0"
+                                        min="0"
+                                        readonly
+                                        aria-label="Cantidad de <?= escaparPedido(
+                                            $producto['nombre']
+                                        ) ?>">
 
-                                    <li>
+                                    <button
+                                        type="button"
+                                        class="btn-sumar"
+                                        aria-label="Sumar <?= escaparPedido(
+                                            $producto['nombre']
+                                        ) ?>">
 
-                                        <?= (int)$detalle['cantidad'] ?>x
+                                        +
 
-                                        <?= escaparPedido(
-                                            $detalle['producto']
-                                        ) ?>
+                                    </button>
 
-                                        ($<?= number_format(
-                                            (float)$detalle['precio_unitario'],
-                                            2
-                                        ) ?>)
+                                </div>
 
-                                        <?php if (!empty($detalle['observaciones'])): ?>
 
-                                            <em>
-                                                <?= escaparPedido(
-                                                    $detalle['observaciones']
-                                                ) ?>
-                                            </em>
-
-                                        <?php endif; ?>
-
-                                    </li>
-
-                                <?php endforeach; ?>
-
-                            </ul>
-
-                        </td>
-
-                        <!-- NOTAS -->
-                        <td>
-                            <?= escaparPedido($ped['notas'] ?? '—') ?>
-                        </td>
-
-                        <!-- TOTAL -->
-                        <td>
-
-                            <strong>
-                                $<?= number_format(
-                                    (float)$ped['total'],
-                                    2
-                                ) ?>
-                            </strong>
-
-                        </td>
-
-                        <!-- CAMBIAR ESTADO -->
-                        <td>
-
-                            <form
-                                action="../controladores/PedidoController.php"
-                                method="POST">
+                                <!-- Observaciones -->
 
                                 <input
-                                    type="hidden"
-                                    name="accion"
-                                    value="estado_pedido">
+                                    type="text"
+                                    class="observacion"
+                                    name="observaciones[<?= (int)$producto['id_producto'] ?>]"
+                                    placeholder="Observaciones (opcional)">
 
-                                <input
-                                    type="hidden"
-                                    name="id_pedido"
-                                    value="<?= (int)$ped['id_pedido'] ?>">
+                            </article>
 
-                                <select name="estado">
+                        <?php endforeach; ?>
 
-                                    <?php
-                                        $estados = [
-                                            'recibido' => 'Recibido',
-                                            'en_preparacion' => 'En preparación',
-                                            'listo' => 'Listo',
-                                            'entregado' => 'Entregado',
-                                            'cancelado' => 'Cancelado'
-                                        ];
-                                    ?>
+                    <?php endif; ?>
 
-                                    <?php foreach ($estados as $valor => $texto): ?>
+                </div>
 
-                                        <option
-                                            value="<?= escaparPedido($valor) ?>"
-                                            <?= $ped['estado'] === $valor ? 'selected' : '' ?>>
+            </section>
 
-                                            <?= escaparPedido($texto) ?>
 
-                                        </option>
+            <!-- ========================== -->
+            <!-- RESUMEN DEL PEDIDO -->
+            <!-- ========================== -->
 
-                                    <?php endforeach; ?>
+            <aside class="resumen-pedido">
 
-                                </select>
+                <h3>Pedido actual</h3>
 
-                                <button type="submit">
-                                    Actualizar
-                                </button>
+                <div id="resumen-productos">
 
-                            </form>
+                    <p class="resumen-vacio">
+                        No has agregado productos.
+                    </p>
 
-                        </td>
+                </div>
 
-                    </tr>
 
-                <?php endforeach; ?>
+                <!-- Total -->
 
-            </tbody>
+                <div class="resumen-total">
 
-        </table>
+                    <span>
+                        Total estimado
+                    </span>
 
-    <?php endif; ?>
+                    <strong id="total-pedido">
+                        $0.00
+                    </strong>
 
-</section>
+                </div>
+
+
+                <!-- Registrar -->
+
+                <button
+                    type="submit"
+                    id="registrar-pedido"
+                    class="btn-registrar"
+                    disabled>
+
+                    Registrar pedido
+
+                </button>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</main>
 
 </body>
 </html>
