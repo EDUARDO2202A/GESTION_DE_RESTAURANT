@@ -37,9 +37,6 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
 
         <button type="submit">Entrar</button>
     </form>
-    <div class="portada-imagen">
-        <img src="<?= htmlspecialchars($restaurante['logo'] ?? 'https://tse1.mm.bing.net/th/id/OIP.jMuVPY4GmoP4S2jJvJQJOwAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3'); ?>" 
-             alt="Instalaciones del restaurante">
-      </div>
+    
 </body>
 </html>
