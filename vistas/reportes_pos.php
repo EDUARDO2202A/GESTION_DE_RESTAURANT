@@ -91,7 +91,7 @@ $porProducto = $modelo->ventasPorProducto($fechaInicio, $fechaFin);
 
     <!-- 2. VENTAS POR TURNO -->
     <section class="card">
-        <h2>Ventas por turno de caja</h2>
+        <h2>Historial de turnos y ventas</h2>
         <?php if (empty($porTurno)): ?>
             <p>No hay turnos de caja registrados en este rango de fechas.</p>
         <?php else: ?>

@@ -9,7 +9,7 @@ $turno       = $modelo->obtenerTurnoAbierto();
 $resumen     = $turno ? $modelo->resumenTurno((int)$turno['id_turno']) : null;
 $pagosTurno  = $turno ? $modelo->listarPagosTurno((int)$turno['id_turno']) : [];
 $porCobrar   = $modelo->listarPedidosPorCobrar();
-$historial   = $modelo->listarHistorialTurnos();
+
 
 $oks = [
     'turno_abierto' => 'Turno de caja abierto correctamente.',
@@ -180,37 +180,6 @@ $ticketId = isset($_GET['ticket']) ? (int)$_GET['ticket'] : 0;
         </section>
     <?php endif; ?>
 
-    <!-- HISTORIAL DE TURNOS -->
-    <section class="card">
-        <h2>Últimos turnos</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Turno</th>
-                    <th>Cajero</th>
-                    <th>Apertura</th>
-                    <th>Cierre</th>
-                    <th>Inicial</th>
-                    <th>Cobrado</th>
-                    <th>Cierre</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($historial as $h): ?>
-                    <tr>
-                        <td>#<?= (int)$h['id_turno'] ?></td>
-                        <td><?= htmlspecialchars($h['cajero']) ?></td>
-                        <td><?= htmlspecialchars($h['fecha_apertura']) ?></td>
-                        <td><?= htmlspecialchars($h['fecha_cierre'] ?? '—') ?></td>
-                        <td>$<?= number_format((float)$h['monto_inicial'], 2) ?></td>
-                        <td>$<?= number_format((float)$h['total_cobrado'], 2) ?></td>
-                        <td><?= $h['monto_cierre'] !== null ? '$' . number_format((float)$h['monto_cierre'], 2) : '—' ?></td>
-                        <td><?= htmlspecialchars(ucfirst($h['estado'])) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </section>
+
 </body>
 </html>
