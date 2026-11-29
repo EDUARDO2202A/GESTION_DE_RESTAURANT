@@ -28,6 +28,15 @@ $stmtProd = $db->prepare($sqlProductos);
 $stmtProd->execute();
 $platillos = $stmtProd->fetchAll();
 
+$categoriasMenu = [];
+
+foreach ($platillos as $producto) {
+    $categoriasMenu[$producto['id_categoria']] = $producto['categoria'];
+}
+
+asort($categoriasMenu);
+
+
 function escapar($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
 }
@@ -53,7 +62,7 @@ $estadoReserva = $_GET['reserva'] ?? '';
     <link rel="stylesheet" href="assets/css/inicio.css">
 
     <!-- JavaScript -->
-    <script src="../assets/inicio.js" defer></script>
+    <script src="../assets/inicio.js?v=3" defer></script>
 </head>
 
 <body class="inicio-page">
@@ -112,9 +121,30 @@ $estadoReserva = $_GET['reserva'] ?? '';
                     <p>Platillos preparados para disfrutar y compartir.</p>
                 </div>
 
+<?php if (!empty($platillos)): ?>
+    <div class="menu-filtro">
+        <label for="filtro-categoria">Explorar por categoría</label>
+
+        <select id="filtro-categoria">
+            <option value="todas">Todas las categorías</option>
+
+            <?php foreach ($categoriasMenu as $id => $nombre): ?>
+                <option value="<?= (int)$id ?>">
+                    <?= escapar($nombre) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+<?php endif; ?>
+
+
                 <div class="productos-grid">
                     <?php foreach ($platillos as $producto): ?>
-                        <article class="producto-card revelar">
+                        
+<article
+    class="producto-card revelar"
+    data-categoria="<?= (int)$producto['id_categoria'] ?>">
+
                             <div class="producto-decoracion">
                                 <span><?= escapar($producto['categoria']) ?></span>
                             </div>

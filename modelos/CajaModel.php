@@ -33,18 +33,25 @@ class CajaModel {
         ]);
     }
 
-    public function cerrarTurno(int $idTurno, float $montoCierre): bool {
-        $sql = "UPDATE turnos_caja
-                SET fecha_cierre = CURRENT_TIMESTAMP,
-                    monto_cierre = :monto_cierre,
-                    estado = 'cerrado'
-                WHERE id_turno = :id_turno AND estado = 'abierto'";
-        $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute([
-            ':monto_cierre' => $montoCierre,
-            ':id_turno'     => $idTurno,
-        ]);
-    }
+    
+public function cerrarTurno(int $idTurno, float $montoCierre): bool {
+    $sql = "UPDATE turnos_caja
+            SET fecha_cierre = CURRENT_TIMESTAMP,
+                monto_cierre = :monto_cierre,
+                estado = 'cerrado'
+            WHERE id_turno = :id_turno
+              AND estado = 'abierto'";
+
+    $stmt = $this->pdo->prepare($sql);
+
+    $stmt->execute([
+        ':monto_cierre' => $montoCierre,
+        ':id_turno' => $idTurno,
+    ]);
+
+    return $stmt->rowCount() === 1;
+}
+
 
     public function resumenTurno(int $idTurno): array {
         $sql = "SELECT

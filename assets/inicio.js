@@ -194,4 +194,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+    // =====================================
+    // 5. FILTRAR PRODUCTOS POR CATEGORÍA
+    // =====================================
+    console.log("EL FILTRO DE CATEGORÍAS SE ESTÁ EJECUTANDO");
+
+    const filtroCategoria = document.getElementById("filtro-categoria");
+    const contenedorProductos = document.querySelector(".productos-grid");
+
+    if (filtroCategoria && contenedorProductos) {
+
+        const productos = contenedorProductos.querySelectorAll(
+            ".producto-card"
+        );
+
+        function filtrarProductos() {
+            const categoriaSeleccionada = filtroCategoria.value;
+
+            productos.forEach((producto) => {
+                const categoriaProducto = producto.dataset.categoria;
+
+                const mostrar =
+                    categoriaSeleccionada === "todas" ||
+                    categoriaSeleccionada === categoriaProducto;
+
+                producto.hidden = !mostrar;
+            });
+
+            // Regresar el carrusel al principio
+            contenedorProductos.scrollLeft = 0;
+        }
+
+        filtroCategoria.addEventListener("change", filtrarProductos);
+
+        filtrarProductos();
+    }
+
 });
