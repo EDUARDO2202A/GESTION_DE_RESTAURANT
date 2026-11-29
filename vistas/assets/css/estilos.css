@@ -97,20 +97,22 @@
 }
 
 
-/* Centrar formulario de inicio de sesión */
+/* ===== LOGIN POS ===== */
 
-html {
-    height: 100%;
+html,
+body.login-page {
+    min-height: 100%;
+    margin: 0;
 }
 
 body.login-page {
     min-height: 100vh;
-    margin: 0;
+    min-height: 100dvh;
     padding: 20px;
-    box-sizing: border-box;
 
-    display: grid;
-    place-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     background: #f8f9fa;
     font-family: sans-serif;
@@ -119,11 +121,62 @@ body.login-page {
 body.login-page .card {
     width: 100%;
     max-width: 380px;
+
     margin: 0;
-    padding: 2rem;
-    box-sizing: border-box;
+    padding: 30px;
 
     background: #fff;
     border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+
+    box-sizing: border-box;
+}
+
+body.login-page h2 {
+    text-align: center;
+    margin: 0 0 25px;
+}
+
+body.login-page label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+body.login-page input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 16px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+body.login-page button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+
+    background: #a8321b;
+    color: white;
+    border: none;
+    border-radius: 4px;
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+body.login-page button:hover {
+    background: #842715;
+}
+
+body.login-page .error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
 }
