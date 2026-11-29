@@ -112,60 +112,75 @@ class PedidoModel {
         }
     }
 
-  
-public function listarPedidosActivos(): array {
+    public function listarPedidosActivos(): array {
+        $sql = "SELECT
+                    p.id_pedido,
+                    p.tipo,
+                    p.id_mesa,
+                    p.estado,
+                    p.fecha_pedido,
+                    p.notas,
+                    p.total,
+                    m.numero AS numero_mesa,
+                    u.nombre AS mesero,
+                    e.nombre_contacto,
+                    e.telefono,
+                    e.direccion,
+                    e.referencias
+                FROM pedidos p
+                LEFT JOIN mesas m ON p.id_mesa = m.id_mesa
+                LEFT JOIN usuarios u ON p.id_usuario = u.id_usuario
+                LEFT JOIN entregas_domicilio e ON p.id_pedido = e.id_pedido
+                WHERE p.estado IN ('recibido', 'en_preparacion', 'listo')
+                ORDER BY p.fecha_pedido ASC";
 
-    $sql = "SELECT
-                p.id_pedido,
-                p.tipo,
-                p.id_mesa,
-                p.estado,
-                p.fecha_pedido,
-                p.notas,
-                p.total,
+        return $this->pdo->query($sql)->fetchAll();
+    }
 
-                m.numero AS numero_mesa,
-                u.nombre AS mesero,
+    public function cambiarEstadoPedido(int $idPedido, string $nuevoEstado): bool {
+        $transiciones = [
+            'recibido'       => ['en_preparacion', 'listo', 'entregado', 'cancelado'],
+            'en_preparacion' => ['listo', 'entregado', 'cancelado'],
+            'listo'          => ['entregado', 'cancelado'],
+            'entregado'      => [],
+            'cancelado'      => [],
+        ];
 
-                e.nombre_contacto,
-                e.telefono,
-                e.direccion,
-                e.referencias
+        $this->pdo->beginTransaction();
 
-            FROM pedidos p
+        try {
+            $stmtActual = $this->pdo->prepare("SELECT estado, id_mesa FROM pedidos WHERE id_pedido = :id FOR UPDATE");
+            $stmtActual->execute([':id' => $idPedido]);
+            $pedido = $stmtActual->fetch();
 
-            LEFT JOIN mesas m
-                ON p.id_mesa = m.id_mesa
+            if (!$pedido) {
+                throw new RuntimeException('pedido_no_encontrado');
+            }
 
-            LEFT JOIN usuarios u
-                ON p.id_usuario = u.id_usuario
+            $estadoActual = $pedido['estado'];
+            if ($estadoActual === $nuevoEstado) {
+                $this->pdo->commit();
+                return true;
+            }
 
-            LEFT JOIN entregas_domicilio e
-                ON p.id_pedido = e.id_pedido
+            $permitidos = $transiciones[$estadoActual] ?? [];
+            if (!in_array($nuevoEstado, $permitidos, true)) {
+                throw new RuntimeException('transicion_invalida');
+            }
 
-            WHERE p.estado IN (
-                'recibido',
-                'en_preparacion',
-                'listo'
-            )
+            if ($nuevoEstado === 'cancelado') {
+                $stmtPagos = $this->pdo->prepare("SELECT COUNT(*) FROM pagos WHERE id_pedido = :id");
+                $stmtPagos->execute([':id' => $idPedido]);
+                if ((int)$stmtPagos->fetchColumn() > 0) {
+                    throw new RuntimeException('pedido_pagado');
+                }
+            }
 
-            ORDER BY p.fecha_pedido ASC";
+            $stmt = $this->pdo->prepare("UPDATE pedidos SET estado = :estado WHERE id_pedido = :id");
+            $ok = $stmt->execute([':estado' => $nuevoEstado, ':id' => $idPedido]);
 
-    return $this->pdo->query($sql)->fetchAll();
-}
-
-
-    public function cambiarEstadoPedido(int $idPedido, string $estado): bool {
-        $stmt = $this->pdo->prepare("UPDATE pedidos SET estado = :estado WHERE id_pedido = :id");
-        $ok = $stmt->execute([':estado' => $estado, ':id' => $idPedido]);
-
-        // Si se cancela o entrega, liberar la mesa si no tiene otros pedidos activos
-        if ($ok && in_array($estado, ['entregado', 'cancelado'], true)) {
-            $stmtMesa = $this->pdo->prepare("SELECT id_mesa FROM pedidos WHERE id_pedido = :id");
-            $stmtMesa->execute([':id' => $idPedido]);
-            $idMesa = $stmtMesa->fetchColumn();
-
-            if ($idMesa) {
+            $idMesa = $pedido['id_mesa'];
+            if ($ok && $idMesa && in_array($nuevoEstado, ['entregado', 'cancelado'], true)) {
                 $stmtActivos = $this->pdo->prepare(
                     "SELECT COUNT(*) FROM pedidos WHERE id_mesa = :id_mesa AND estado IN ('recibido', 'en_preparacion', 'listo')"
                 );
@@ -174,34 +189,47 @@ public function listarPedidosActivos(): array {
                     $this->cambiarEstadoMesa((int)$idMesa, 'libre');
                 }
             }
-        }
 
-        return $ok;
+            $this->pdo->commit();
+            return $ok;
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
     }
 
-    // ==========================================
-    // OBTENER PRODUCTOS DE UN PEDIDO
-    // ==========================================
+    // OBTENER DETALLES DE VARIOS PEDIDOS (EVITA N+1)
+    public function obtenerDetallesPorPedidos(array $idsPedidos): array {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $idsPedidos), fn($id) => $id > 0)));
+        if (empty($ids)) {
+            return [];
+        }
 
-    public function obtenerDetallesPedido(int $idPedido): array
-    {
-        $sql = "SELECT
-                    d.cantidad,
-                    d.precio_unitario,
-                    d.observaciones,
-                    pr.nombre AS producto
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $sql = "SELECT d.id_pedido, d.cantidad, d.precio_unitario, d.observaciones, pr.nombre AS producto
                 FROM detalle_pedido d
-                INNER JOIN productos pr
-                    ON d.id_producto = pr.id_producto
+                INNER JOIN productos pr ON d.id_producto = pr.id_producto
+                WHERE d.id_pedido IN ($placeholders)
+                ORDER BY d.id_detalle ASC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($ids);
+
+        $agrupados = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $agrupados[(int)$fila['id_pedido']][] = $fila;
+        }
+        return $agrupados;
+    }
+
+    public function obtenerDetallesPedido(int $idPedido): array {
+        $sql = "SELECT d.cantidad, d.precio_unitario, d.observaciones, pr.nombre AS producto
+                FROM detalle_pedido d
+                INNER JOIN productos pr ON d.id_producto = pr.id_producto
                 WHERE d.id_pedido = :id_pedido";
 
         $stmt = $this->pdo->prepare($sql);
-
-        $stmt->execute([
-            ':id_pedido' => $idPedido
-        ]);
-
+        $stmt->execute([':id_pedido' => $idPedido]);
         return $stmt->fetchAll();
     }
-
 }

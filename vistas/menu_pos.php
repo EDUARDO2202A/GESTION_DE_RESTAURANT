@@ -4,6 +4,10 @@ require_once __DIR__ . '/../modelos/MenuModel.php';
 
 verificarSesion(['administrador']);
 
+if (empty($_SESSION['csrf_menu'])) {
+    $_SESSION['csrf_menu'] = bin2hex(random_bytes(32));
+}
+
 $modelo     = new MenuModel();
 $categorias = $modelo->listarCategorias();
 $productos  = $modelo->listarProductos();
@@ -19,7 +23,9 @@ $oks = [
     'prod_estado'  => 'Disponibilidad actualizada.',
 ];
 $errores = [
+    'csrf'   => 'Sesión inválida. Actualiza la página e intenta de nuevo.',
     'campos' => 'Revisa los campos obligatorios y que el precio no sea negativo.',
+    'imagen' => 'La imagen debe ser JPG, PNG o WebP y pesar máximo 2 MB.',
     'bd'     => 'Error en base de datos (posible categoría duplicada).',
 ];
 $msgOk    = $oks[$_GET['ok'] ?? ''] ?? '';
@@ -48,6 +54,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
         <h3><?= $editCat ? 'Editar categoría' : 'Nueva categoría' ?></h3>
         <form action="../controladores/MenuController.php" method="POST">
             <input type="hidden" name="accion" value="<?= $editCat ? 'editar_categoria' : 'crear_categoria' ?>">
+            <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
             <?php if ($editCat): ?>
                 <input type="hidden" name="id_categoria" value="<?= (int)$editCat['id_categoria'] ?>">
             <?php endif; ?>
@@ -64,17 +71,15 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                     </select>
                 </div>
             </div>
-            
-             <button type="submit">
-             <?= $editCat ? 'Guardar categoría' : 'Agregar categoría' ?>
-             </button>
 
-             <?php if ($editCat): ?>
-             <a href="menu_pos.php" class="cancelar">Cancelar</a>
+            <button type="submit">
+                <?= $editCat ? 'Guardar categoría' : 'Agregar categoría' ?>
+            </button>
+
+            <?php if ($editCat): ?>
+                <a href="menu_pos.php" class="cancelar">Cancelar</a>
             <?php endif; ?>
-
-</form>
-
+        </form>
 
         <table>
             <thead><tr><th>ID</th><th>Categoría</th><th>Área</th><th>Acción</th></tr></thead>
@@ -96,6 +101,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
         <h3><?= $editProd ? 'Editar producto' : 'Nuevo producto' ?></h3>
         <form action="../controladores/MenuController.php" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="accion" value="<?= $editProd ? 'editar_producto' : 'crear_producto' ?>">
+            <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
             <?php if ($editProd): ?>
                 <input type="hidden" name="id_producto" value="<?= (int)$editProd['id_producto'] ?>">
             <?php endif; ?>
@@ -124,11 +130,11 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                 </div>
                 <div>
                     <label>Imagen (opcional)</label>
-                    <input type="file" name="imagen" accept="image/*">
+                    <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp">
                 </div>
             </div>
             <button type="submit"><?= $editProd ? 'Guardar producto' : 'Agregar producto' ?></button>
-            <?php if ($editProd): ?><a href="menu_pos.php" style="margin-left:1rem;">Cancelar</a><?php endif; ?>
+            <?php if ($editProd): ?><a href="menu_pos.php" class="cancelar">Cancelar</a><?php endif; ?>
         </form>
 
         <table>
@@ -154,10 +160,13 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                         <td>$<?= number_format((float)$p['precio'], 2) ?></td>
                         <td class="<?= $disp ? 'on' : 'off' ?>"><?= $disp ? 'Disponible' : 'Agotado' ?></td>
                         <td>
-                            <a href="menu_pos.php?editar_prod=<?= (int)$p['id_producto'] ?>">Editar</a> |
-                            <a href="../controladores/MenuController.php?accion=toggle_producto&id=<?= (int)$p['id_producto'] ?>">
-                                <?= $disp ? 'Pausar' : 'Activar' ?>
-                            </a>
+                            <a href="menu_pos.php?editar_prod=<?= (int)$p['id_producto'] ?>">Editar</a>
+                            <form action="../controladores/MenuController.php" method="POST" class="form-inline">
+                                <input type="hidden" name="accion" value="toggle_producto">
+                                <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
+                                <input type="hidden" name="id_producto" value="<?= (int)$p['id_producto'] ?>">
+                                <button type="submit"><?= $disp ? 'Pausar' : 'Activar' ?></button>
+                            </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -5,10 +5,24 @@ require_once __DIR__ . '/../modelos/PedidoModel.php';
 verificarSesion(['administrador', 'cajero', 'mesero']);
 
 $modelo = new PedidoModel();
-$accion = $_POST['accion'] ?? $_GET['accion'] ?? '';
+$accion = $_POST['accion'] ?? '';
+
+function validarCsrfPedidos(): void {
+    $token = $_POST['csrf_pedidos'] ?? '';
+    if (
+        !is_string($token) ||
+        empty($_SESSION['csrf_pedidos']) ||
+        !hash_equals($_SESSION['csrf_pedidos'], $token)
+    ) {
+        header('Location: ../vistas/pedidos.php?error=csrf');
+        exit;
+    }
+}
 
 try {
     if ($accion === 'crear_mesa' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        validarCsrfPedidos();
+
         $numero    = (int)($_POST['numero'] ?? 0);
         $capacidad = (int)($_POST['capacidad'] ?? 0);
 
@@ -22,6 +36,8 @@ try {
     }
 
     if ($accion === 'estado_mesa' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        validarCsrfPedidos();
+
         $idMesa = (int)($_POST['id_mesa'] ?? 0);
         $estado = $_POST['estado'] ?? '';
         if ($idMesa > 0 && in_array($estado, ['libre', 'ocupada', 'reservada'], true)) {
@@ -32,6 +48,8 @@ try {
     }
 
     if ($accion === 'crear_pedido' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        validarCsrfPedidos();
+
         $tipo   = $_POST['tipo'] ?? 'mesa';
         $idMesa = !empty($_POST['id_mesa']) ? (int)$_POST['id_mesa'] : null;
         $notas  = trim($_POST['notas'] ?? '');
@@ -71,16 +89,29 @@ try {
     }
 
     if ($accion === 'estado_pedido' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        validarCsrfPedidos();
+
         $idPedido = (int)($_POST['id_pedido'] ?? 0);
         $estado   = $_POST['estado'] ?? '';
         $validos  = ['recibido', 'en_preparacion', 'listo', 'entregado', 'cancelado'];
 
-        if ($idPedido > 0 && in_array($estado, $validos, true)) {
-            $modelo->cambiarEstadoPedido($idPedido, $estado);
+        if ($idPedido <= 0 || !in_array($estado, $validos, true)) {
+            header('Location: ../vistas/pedidos.php?error=transicion_invalida');
+            exit;
         }
+
+        $modelo->cambiarEstadoPedido($idPedido, $estado);
         header('Location: ../vistas/pedidos.php?ok=pedido_estado');
         exit;
     }
+} catch (RuntimeException $e) {
+    $codigo = $e->getMessage();
+    if (in_array($codigo, ['pedido_pagado', 'transicion_invalida', 'pedido_no_encontrado'], true)) {
+        header('Location: ../vistas/pedidos.php?error=' . $codigo);
+        exit;
+    }
+    header('Location: ../vistas/pedidos.php?error=sin_productos');
+    exit;
 } catch (Throwable $e) {
     header('Location: ../vistas/pedidos.php?error=bd');
     exit;

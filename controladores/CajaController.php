@@ -1,6 +1,4 @@
-
 <?php
-
 require_once __DIR__ . '/../config/verificar_sesion.php';
 require_once __DIR__ . '/../modelos/CajaModel.php';
 
@@ -12,6 +10,19 @@ $accion = $_POST['accion'] ?? '';
 $esAjax = (
     $_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''
 ) === 'XMLHttpRequest';
+
+function validarCsrfCaja(): void {
+    $token = $_POST['csrf_caja'] ?? '';
+    if (
+        !is_string($token) ||
+        empty($_SESSION['csrf_caja']) ||
+        !hash_equals($_SESSION['csrf_caja'], $token)
+    ) {
+        throw new RuntimeException(
+            'Sesión de caja inválida. Actualiza la página.'
+        );
+    }
+}
 
 function responderCaja(
     bool $exito,
@@ -42,26 +53,28 @@ try {
         $accion === 'abrir_turno' &&
         $_SERVER['REQUEST_METHOD'] === 'POST'
     ) {
+        validarCsrfCaja();
 
         $montoInicial = (float)(
             $_POST['monto_inicial'] ?? -1
         );
 
         if ($montoInicial < 0) {
-            header(
-                'Location: ../vistas/caja_pos.php?error=monto'
-            );
+            header('Location: ../vistas/caja_pos.php?error=monto');
             exit;
         }
 
-        $modelo->abrirTurno(
+        $abierto = $modelo->abrirTurno(
             (int)$_SESSION['id_usuario'],
             $montoInicial
         );
 
-        header(
-            'Location: ../vistas/caja_pos.php?ok=turno_abierto'
-        );
+        if (!$abierto) {
+            header('Location: ../vistas/caja_pos.php?error=turno_ya_abierto');
+            exit;
+        }
+
+        header('Location: ../vistas/caja_pos.php?ok=turno_abierto');
         exit;
     }
 
@@ -70,6 +83,7 @@ try {
         $accion === 'cerrar_turno' &&
         $_SERVER['REQUEST_METHOD'] === 'POST'
     ) {
+        validarCsrfCaja();
 
         $idTurno = (int)(
             $_POST['id_turno'] ?? 0
@@ -80,20 +94,21 @@ try {
         );
 
         if ($idTurno <= 0 || $montoCierre < 0) {
-            header(
-                'Location: ../vistas/caja_pos.php?error=monto'
-            );
+            header('Location: ../vistas/caja_pos.php?error=monto');
             exit;
         }
 
-        $modelo->cerrarTurno(
+        $cerrado = $modelo->cerrarTurno(
             $idTurno,
             $montoCierre
         );
 
-        header(
-            'Location: ../vistas/caja_pos.php?ok=turno_cerrado'
-        );
+        if (!$cerrado) {
+            header('Location: ../vistas/caja_pos.php?error=turno_no_cerrado');
+            exit;
+        }
+
+        header('Location: ../vistas/caja_pos.php?ok=turno_cerrado');
         exit;
     }
 
@@ -102,22 +117,7 @@ try {
         $accion === 'registrar_pago' &&
         $_SERVER['REQUEST_METHOD'] === 'POST'
     ) {
-
-        // Validar token de seguridad.
-        $token = $_POST['csrf_caja'] ?? '';
-
-        if (
-            !is_string($token) ||
-            empty($_SESSION['csrf_caja']) ||
-            !hash_equals(
-                $_SESSION['csrf_caja'],
-                $token
-            )
-        ) {
-            throw new RuntimeException(
-                'Sesión de pago inválida. Actualiza la página.'
-            );
-        }
+        validarCsrfCaja();
 
         $turno = $modelo->obtenerTurnoAbierto();
 
