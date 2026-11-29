@@ -1,10 +1,9 @@
 <?php
-session_start();
-if (!isset($_SESSION['id_usuario'])) {
-    header('Location: login_pos.php');
-    exit;
-}
+require_once __DIR__ . '/../config/verificar_sesion.php';
+
+verificarSesion();
 $rol = $_SESSION['rol'];
+$tokenCSRF = obtenerTokenCSRF();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -15,8 +14,8 @@ $rol = $_SESSION['rol'];
     <link rel="stylesheet" href="assets/css/panel.css">
 </head>
 <body>
-    <h1>Bienvenido, <?= htmlspecialchars($_SESSION['nombre']) ?></h1>
-    <p>Rol actual: <strong><?= htmlspecialchars(ucfirst($rol)) ?></strong></p>
+    <h1>Bienvenido, <?= htmlspecialchars($_SESSION['nombre'], ENT_QUOTES, 'UTF-8') ?></h1>
+    <p>Rol actual: <strong><?= htmlspecialchars(ucfirst($rol), ENT_QUOTES, 'UTF-8') ?></strong></p>
 
     <ul>
         <?php if ($rol === 'administrador'): ?>
@@ -27,16 +26,16 @@ $rol = $_SESSION['rol'];
 
         <?php if ($rol === 'administrador' || $rol === 'cajero'): ?>
             <li><a href="caja_pos.php">Turnos de caja y cobros</a></li>
-            <li>
-    <a href="reservaciones_pos.php">
-        Gestión de reservaciones
-    </a>
-</li>
+            <li><a href="reservaciones_pos.php">Gestión de reservaciones</a></li>
         <?php endif; ?>
 
         <li><a href="pedidos.php">Pedidos y mesas</a></li>
     </ul>
 
-    <a href="../controladores/LoginController.php?accion=logout">Cerrar sesión</a>
+    <form action="../controladores/LoginController.php" method="POST">
+        <input type="hidden" name="accion" value="logout">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenCSRF, ENT_QUOTES, 'UTF-8') ?>">
+        <button type="submit" style="background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; color: inherit; cursor: pointer;">Cerrar sesión</button>
+    </form>
 </body>
 </html>
