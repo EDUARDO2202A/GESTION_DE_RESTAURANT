@@ -1,4 +1,4 @@
-
+@import url("./variables-pos.css");
 
 * {
     box-sizing: border-box;
@@ -7,8 +7,8 @@
 body {
     font-family: sans-serif;
     margin: 0;
-    background: #f8f9fa;
-    color: #333;
+    background: var(--pos-fondo);
+    color: var(--pos-texto-base);
 }
 
 /* Encabezado */
@@ -27,7 +27,7 @@ body {
 }
 
 .top-bar a {
-    color: #a8321b;
+    color: var(--pos-primario);
     text-decoration: none;
     font-weight: bold;
 }
@@ -39,7 +39,7 @@ body {
 /* Contenedores */
 
 .card {
-    background: #fff;
+    background: var(--pos-blanco);
     margin: 0 2rem 1.5rem;
     padding: 1.5rem;
     border-radius: 8px;
@@ -71,15 +71,15 @@ body {
 
 .form-inline input {
     padding: .5rem;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--pos-borde-fuerte);
     border-radius: 4px;
     font: inherit;
 }
 
 button {
     padding: .6rem 1.2rem;
-    background: #a8321b;
-    color: #fff;
+    background: var(--pos-primario);
+    color: var(--pos-blanco);
     border: 0;
     border-radius: 4px;
     cursor: pointer;
@@ -87,7 +87,7 @@ button {
 }
 
 button:hover {
-    background: #842715;
+    background: var(--pos-primario-hover);
 }
 
 /* Resumen general */
@@ -114,7 +114,7 @@ button:hover {
 
 .resumen-grid strong {
     font-size: 1.6rem;
-    color: #a8321b;
+    color: var(--pos-primario);
 }
 
 .resumen-grid small {
@@ -126,24 +126,24 @@ button:hover {
 table {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
+    background: var(--pos-blanco);
 }
 
 th,
 td {
     padding: .7rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--pos-borde);
     text-align: left;
     vertical-align: middle;
 }
 
 th {
-    background: #f1f5f9;
+    background: var(--pos-fondo-suave);
     white-space: nowrap;
 }
 
 tbody tr:hover {
-    background: #f8f9fa;
+    background: var(--pos-fondo);
 }
 
 /* Valores importantes */
