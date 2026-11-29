@@ -130,3 +130,27 @@
         overflow-x: auto;
     }
 }
+.form-accion-producto {
+    display: inline;
+    margin: 0;
+    padding: 0;
+}
+
+.btn-accion-producto {
+    display: inline;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--pos-primario);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.btn-accion-producto:hover {
+    background: transparent;
+    color: #842715;
+}
