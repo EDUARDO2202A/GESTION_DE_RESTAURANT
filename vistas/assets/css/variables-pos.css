@@ -1,0 +1,16 @@
+/* Paleta compartida exclusivamente por las pantallas POS (empleados).
+   Los valores se conservaron para no alterar el diseño existente. */
+:root {
+    --pos-fondo: #f8f9fa;
+    --pos-primario: #a8321b;
+    --pos-primario-hover: #842715;
+    --pos-borde: #e5e7eb;
+    --pos-fondo-suave: #f1f5f9;
+    --pos-borde-fuerte: #d1d5db;
+    --pos-exito-fondo: #dcfce7;
+    --pos-exito-texto: #166534;
+    --pos-error-fondo: #fee2e2;
+    --pos-error-texto: #991b1b;
+    --pos-blanco: #ffffff;
+    --pos-texto-base: #333;
+}
