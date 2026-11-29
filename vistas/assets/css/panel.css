@@ -1,3 +1,5 @@
+@import url("./variables-pos.css");
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -6,7 +8,7 @@
 
 body {
     font-family: sans-serif;
-    background: #f8f9fa;
+    background: var(--pos-fondo);
     color: #1f2937;
     padding: 2.5rem 1.5rem;
     max-width: 720px;
@@ -26,8 +28,8 @@ p {
 
 p strong {
     display: inline-block;
-    background: #fee2e2;
-    color: #a8321b;
+    background: var(--pos-error-fondo);
+    color: var(--pos-primario);
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
     font-size: 0.85rem;
@@ -42,9 +44,9 @@ ul {
 }
 
 ul li {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-left: 4px solid #a8321b;
+    background: var(--pos-blanco);
+    border: 1px solid var(--pos-borde);
+    border-left: 4px solid var(--pos-primario);
     border-radius: 8px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     padding: 1.1rem 1.2rem;
@@ -59,7 +61,7 @@ ul li:hover {
 }
 
 ul li a {
-    color: #a8321b;
+    color: var(--pos-primario);
     text-decoration: none;
     display: block;
 }
@@ -67,8 +69,8 @@ ul li a {
 body > a {
     display: inline-block;
     padding: 0.65rem 1.2rem;
-    background: #a8321b;
-    color: #ffffff;
+    background: var(--pos-primario);
+    color: var(--pos-blanco);
     text-decoration: none;
     font-weight: bold;
     border-radius: 6px;
