@@ -1,3 +1,4 @@
+@import url("./variables-pos.css");
 
 /* ===== PEDIDOS POS ===== */
 
@@ -8,8 +9,8 @@
 body {
     margin: 0;
     font-family: sans-serif;
-    color: #333;
-    background: #f8f9fa;
+    color: var(--pos-texto-base);
+    background: var(--pos-fondo);
 }
 
 [hidden] {
@@ -42,7 +43,7 @@ button {
 }
 
 .top-bar a {
-    color: #a8321b;
+    color: var(--pos-primario);
     text-decoration: none;
 }
 
@@ -60,12 +61,12 @@ button {
     border: 1px solid #ddd;
     border-radius: 5px;
     padding: .7rem 1rem;
-    color: #333;
+    color: var(--pos-texto-base);
 }
 
 .acciones-pos button:hover,
 .cerrar-panel:hover {
-    background: #f1f5f9;
+    background: var(--pos-fondo-suave);
 }
 
 /* Paneles secundarios */
@@ -74,7 +75,7 @@ button {
     background: white;
     padding: 1.5rem;
     margin: 0 2rem 1.5rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--pos-borde);
     border-radius: 8px;
 }
 
@@ -121,15 +122,15 @@ button {
 input,
 select {
     padding: .6rem;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--pos-borde-fuerte);
     border-radius: 5px;
     background: white;
-    color: #333;
+    color: var(--pos-texto-base);
 }
 
 input:focus,
 select:focus {
-    outline: 2px solid #a8321b;
+    outline: 2px solid var(--pos-primario);
     outline-offset: 1px;
 }
 
@@ -146,7 +147,7 @@ select:focus {
 .resumen-pedido {
     background: white;
     padding: 1.2rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--pos-borde);
     border-radius: 8px;
 }
 
@@ -196,14 +197,14 @@ select:focus {
 .cantidad-control button {
     width: 32px;
     height: 32px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--pos-borde-fuerte);
     border-radius: 5px;
     background: white;
     font-size: 1.1rem;
 }
 
 .cantidad-control button:hover {
-    background: #f1f5f9;
+    background: var(--pos-fondo-suave);
 }
 
 .cantidad-control .cantidad {
@@ -276,7 +277,7 @@ select:focus {
 .mesa-fila button,
 .form-estado button {
     padding: .65rem 1rem;
-    background: #a8321b;
+    background: var(--pos-primario);
     color: white;
     border: 0;
     border-radius: 5px;
@@ -296,7 +297,7 @@ select:focus {
 
 .pedido-activo {
     padding: 1rem 0;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--pos-borde);
 }
 
 .pedido-encabezado,
@@ -331,7 +332,7 @@ select:focus {
 
 .pedido-activo summary {
     cursor: pointer;
-    color: #a8321b;
+    color: var(--pos-primario);
 }
 
 .form-estado {
@@ -383,13 +384,13 @@ select:focus {
 }
 
 .msg-ok {
-    color: #166534;
-    background: #dcfce7;
+    color: var(--pos-exito-texto);
+    background: var(--pos-exito-fondo);
 }
 
 .msg-error {
-    color: #991b1b;
-    background: #fee2e2;
+    color: var(--pos-error-texto);
+    background: var(--pos-error-fondo);
 }
 
 /* Responsive */
