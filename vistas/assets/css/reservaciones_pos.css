@@ -1,3 +1,4 @@
+@import url("./variables-pos.css");
 
 /* ===== RESERVACIONES POS ===== */
 
@@ -8,7 +9,7 @@
 body.reservaciones-pos {
     margin: 0;
     padding: 30px;
-    background: #f8f9fa;
+    background: var(--pos-fondo);
     color: #292524;
     font-family: Arial, sans-serif;
 }
@@ -32,7 +33,7 @@ body.reservaciones-pos {
 }
 
 .volver {
-    color: #a8321b;
+    color: var(--pos-primario);
     font-weight: bold;
     text-decoration: none;
 }
@@ -64,12 +65,12 @@ table {
 th, td {
     padding: 14px;
     text-align: left;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--pos-borde);
     vertical-align: middle;
 }
 
 th {
-    background: #f1f5f9;
+    background: var(--pos-fondo-suave);
     font-size: 14px;
 }
 
@@ -105,7 +106,7 @@ th {
 }
 
 .btn-confirmar:hover {
-    background: #166534;
+    background: var(--pos-exito-texto);
 }
 
 .btn-rechazar {
@@ -113,7 +114,7 @@ th {
 }
 
 .btn-rechazar:hover {
-    background: #991b1b;
+    background: var(--pos-error-texto);
 }
 
 /* Estados y mensajes */
@@ -134,13 +135,13 @@ th {
 }
 
 .exito {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--pos-exito-fondo);
+    color: var(--pos-exito-texto);
 }
 
 .error {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--pos-error-fondo);
+    color: var(--pos-error-texto);
 }
 
 @media (max-width: 700px) {
