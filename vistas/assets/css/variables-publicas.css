@@ -1,0 +1,14 @@
+/* Variables compartidas del sitio publico de MipiWeb. */
+:root {
+    --frambuesa: #CA2651;
+    --coral: #F87676;
+    --durazno: #F8B773;
+    --crema: #F8E8B3;
+    --fondo: #FFF9F2;
+    --texto: #292524;
+    --texto-suave: #78716C;
+    --blanco: #FFFFFF;
+
+    /* Compatibilidad con pedido_domicilio.css. */
+    --suave: var(--texto-suave);
+}
