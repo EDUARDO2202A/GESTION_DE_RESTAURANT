@@ -11,7 +11,7 @@ class Conexion {
             return ($value !== false && $value !== '') ? $value : (string)($local[$key] ?? '');
         };
         $host = $get('DB_HOST');
-        $port = $get('DB_PORT') ?: '6543';
+        $port = $get('DB_PORT') ?: '5432';
         $database = $get('DB_NAME') ?: 'postgres';
         $username = $get('DB_USER');
         $password = $get('DB_PASSWORD');
