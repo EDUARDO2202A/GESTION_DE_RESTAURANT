@@ -1,12 +1,18 @@
 <?php
 session_start();
 
+// Mensaje de estado para el formulario de reservaciones.
+$estadoReserva = isset($_GET['reserva']) && is_string($_GET['reserva'])
+    ? $_GET['reserva']
+    : '';
+
 // Token de seguridad para reservaciones
 if (empty($_SESSION['csrf_reserva'])) {
     $_SESSION['csrf_reserva'] = bin2hex(random_bytes(32));
 }
 
 require_once __DIR__ . '/../modelos/conexion.php';
+require_once __DIR__ . '/../modelos/GaleriaModel.php';
 
 $conexion = new Conexion();
 $db = $conexion->conectar();
@@ -28,6 +34,10 @@ $stmtProd = $db->prepare($sqlProductos);
 $stmtProd->execute();
 $platillos = $stmtProd->fetchAll();
 
+// Fotografías visibles de Nuestra historia (ordenadas desde el POS).
+$galeriaModel = new GaleriaModel();
+$fotosHistoria = $galeriaModel->listarActivas();
+
 $categoriasMenu = [];
 
 foreach ($platillos as $producto) {
@@ -41,7 +51,6 @@ function escapar($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
 }
 
-$estadoReserva = $_GET['reserva'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -60,6 +69,49 @@ $estadoReserva = $_GET['reserva'] ?? '';
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
     <link rel="stylesheet" href="assets/css/inicio.css">
+
+    <!-- Estilos de las fotografías de los productos -->
+    <style>
+        .producto-foto {
+            position: relative;
+            width: 100%;
+            height: 190px;
+            background: var(--crema);
+            overflow: hidden;
+        }
+
+        .producto-foto img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.35s ease;
+        }
+
+        .producto-card:hover .producto-foto img {
+            transform: scale(1.05);
+        }
+
+        .producto-etiqueta {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--blanco);
+            color: var(--texto);
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .producto-foto img {
+                transition: none;
+            }
+        }
+    </style>
 
     <!-- JavaScript -->
     <script src="../assets/inicio.js?v=3" defer></script>
@@ -140,14 +192,26 @@ $estadoReserva = $_GET['reserva'] ?? '';
 
                 <div class="productos-grid">
                     <?php foreach ($platillos as $producto): ?>
-                        
-<article
-    class="producto-card revelar"
-    data-categoria="<?= (int)$producto['id_categoria'] ?>">
+                        <article
+                            class="producto-card revelar"
+                            data-categoria="<?= (int)$producto['id_categoria'] ?>">
 
-                            <div class="producto-decoracion">
-                                <span><?= escapar($producto['categoria']) ?></span>
-                            </div>
+                            <?php if (!empty($producto['imagen'])): ?>
+                                <div class="producto-foto">
+                                    <img
+                                        src="../<?= escapar(ltrim((string)$producto['imagen'], '/')) ?>"
+                                        alt="<?= escapar($producto['nombre']) ?>"
+                                        loading="lazy"
+                                        decoding="async">
+                                    <span class="producto-etiqueta">
+                                        <?= escapar($producto['categoria']) ?>
+                                    </span>
+                                </div>
+                            <?php else: ?>
+                                <div class="producto-decoracion">
+                                    <span><?= escapar($producto['categoria']) ?></span>
+                                </div>
+                            <?php endif; ?>
 
                             <div class="producto-info">
                                 <h3><?= escapar($producto['nombre']) ?></h3>
@@ -244,6 +308,18 @@ $estadoReserva = $_GET['reserva'] ?? '';
                             : 'Un espacio donde la buena comida reúne a las personas.'
                     ) ?>
                 </p>
+                <?php if (!empty($fotosHistoria)): ?>
+                    <div class="galeria-historia" aria-label="Fotografías de nuestra historia">
+                        <?php foreach ($fotosHistoria as $foto): ?>
+                            <img
+                                src="../<?= escapar(ltrim((string)$foto['imagen'], '/')) ?>"
+                                alt="<?= escapar(!empty($foto['descripcion']) ? $foto['descripcion'] : 'Fotografía del restaurante') ?>"
+                                loading="lazy"
+                                tabindex="0">
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
                 <a href="#inicio" class="boton boton-principal">Volver al inicio</a>
             </div>
         </section>

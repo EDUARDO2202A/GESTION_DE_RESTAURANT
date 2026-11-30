@@ -1,9 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // =====================================
-    // 1. MENÚ HAMBURGUESA
-    // =====================================
+  
 
     const navbar = document.getElementById("navbar");
     const botonMenu = document.getElementById("nav-toggle");
