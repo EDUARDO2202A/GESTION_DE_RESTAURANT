@@ -26,6 +26,10 @@ try {
     $errorMenu = true;
 }
 
+// Categorías existentes: no requieren una consulta adicional.
+$categorias = array_unique(array_column($productos, 'categoria'));
+sort($categorias, SORT_NATURAL | SORT_FLAG_CASE);
+
 $mensajeError = $_GET['error'] ?? '';
 $pedidoConfirmado = null;
 
@@ -55,6 +59,35 @@ if (
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
     <link rel="stylesheet"
           href="assets/css/pedido_domicilio.css">
+
+    <!-- Estilo independiente del filtro para evitar CSS antiguo en caché -->
+    <style>
+        .filtro-domicilio {
+            margin: 0 0 20px;
+        }
+
+        .filtro-domicilio select {
+            display: block;
+            width: min(320px, 100%);
+            padding: 13px 16px;
+            border: 2px solid var(--frambuesa, #CA2651);
+            border-radius: 12px;
+            background: var(--blanco, #fff);
+            color: var(--texto, #292524);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filtro-domicilio select:focus-visible {
+            outline: 2px solid var(--frambuesa, #CA2651);
+            outline-offset: 3px;
+        }
+
+        .productos-grid .producto[hidden] {
+            display: none !important;
+        }
+    </style>
 
     <script src="../assets/pedido_domicilio.js" defer></script>
 </head>
@@ -118,6 +151,19 @@ if (
 
             <?php else: ?>
 
+                <!-- FILTRO POR CATEGORÍA -->
+                <div class="filtro-domicilio">
+                    <select id="filtro-categoria-domicilio"
+                            aria-label="Filtrar por categoría">
+                        <option value="todas">Filtrar por categoría</option>
+                        <?php foreach ($categorias as $categoria): ?>
+                            <option value="<?= escapar($categoria) ?>">
+                                <?= escapar($categoria) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
                 <div class="productos-grid">
 
                 <?php foreach ($productos as $producto): ?>
@@ -125,7 +171,8 @@ if (
                     <article class="producto"
                         data-id="<?= (int)$producto['id_producto'] ?>"
                         data-nombre="<?= escapar($producto['nombre']) ?>"
-                        data-precio="<?= escapar($producto['precio']) ?>">
+                        data-precio="<?= escapar($producto['precio']) ?>"
+                        data-categoria="<?= escapar($producto['categoria']) ?>">
 
                         <span class="categoria">
                             <?= escapar($producto['categoria']) ?>
@@ -266,5 +313,26 @@ if (
     MipiWeb · Pedidos a domicilio
 </footer>
 
+    <!-- El filtro funciona aunque el navegador conserve el JS anterior -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const filtro = document.getElementById('filtro-categoria-domicilio');
+            if (!filtro) return;
+
+            const tarjetas = document.querySelectorAll('.productos-grid .producto');
+
+            function aplicarFiltro() {
+                const seleccion = filtro.value;
+
+                tarjetas.forEach(function (tarjeta) {
+                    tarjeta.hidden = seleccion !== 'todas' &&
+                        tarjeta.dataset.categoria !== seleccion;
+                });
+            }
+
+            filtro.addEventListener('change', aplicarFiltro);
+            aplicarFiltro();
+        });
+    </script>
 </body>
 </html>

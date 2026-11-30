@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
 
     const tarjetas = document.querySelectorAll('.producto');
@@ -8,6 +7,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const carritoInput = document.getElementById('carrito-json');
     const errorElemento = document.getElementById('error-carrito');
     const botonConfirmar = document.getElementById('btn-confirmar');
+
+    // Filtrar por categoría sin modificar el carrito.
+    const filtroCategoria = document.getElementById('filtro-categoria-domicilio');
+    if (filtroCategoria) {
+        filtroCategoria.addEventListener('change', () => {
+            const categoria = filtroCategoria.value;
+
+            tarjetas.forEach(tarjeta => {
+                tarjeta.hidden = categoria !== 'todas'
+                    && tarjeta.dataset.categoria !== categoria;
+            });
+        });
+    }
 
     // Productos actuales obtenidos del HTML generado por PHP
     const productos = {};
