@@ -16,8 +16,8 @@
     inset: 0 0 auto;
     height: clamp(112px, 12vw, 190px);
     background-image:
-        url('../img/navidad/ramas-izquierda.png'),
-        url('../img/navidad/ramas-derecha.png');
+        url('../img/Navidad/ramas-izquierda.png'),
+        url('../img/Navidad/ramas-derecha.png');
     background-repeat: no-repeat;
     background-position: left top, right top;
     background-size: auto 100%, auto 100%;
@@ -31,7 +31,7 @@
     position: absolute;
     inset: auto 0 0;
     height: clamp(160px, 17vw, 285px);
-    background: url('../img/navidad/paisaje-inferior.png') center bottom / 100% auto no-repeat;
+    background: url('../img/Navidad/paisaje-inferior.png') center bottom / 100% auto no-repeat;
     z-index: 0;
     pointer-events: none;
 }
@@ -66,7 +66,7 @@
     left: 50%;
     width: clamp(115px, 10vw, 160px);
     height: 42px;
-    background: url('../img/navidad/acebo.svg') center / contain no-repeat;
+    background: url('../img/Navidad/acebo.svg') center / contain no-repeat;
     transform: translateX(-50%);
     pointer-events: none;
 }
@@ -106,7 +106,7 @@
     height: 1.19em;
     top: -.29em;
     left: -.52em;
-    background: url('../img/navidad/gorro-referencia.png') center / contain no-repeat;
+    background: url('../img/Navidad/gorro-referencia.png') center / contain no-repeat;
     pointer-events: none;
     z-index: 3;
 }
@@ -180,8 +180,8 @@
     .inicio-page .hero::after {
         height: 125px;
         background-image:
-            url('../img/navidad/arboles-izquierda.png'),
-            url('../img/navidad/regalos-derecha.png');
+            url('../img/Navidad/arboles-izquierda.png'),
+            url('../img/Navidad/regalos-derecha.png');
         background-position: left bottom, right bottom;
         background-repeat: no-repeat;
         background-size: auto 125px, auto 125px;
