@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../config/verificar_sesion.php';
 require_once __DIR__ . '/../modelos/GaleriaModel.php';
