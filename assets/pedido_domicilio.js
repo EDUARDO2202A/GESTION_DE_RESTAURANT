@@ -8,17 +8,63 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorElemento = document.getElementById('error-carrito');
     const botonConfirmar = document.getElementById('btn-confirmar');
 
-    // Filtrar por categoría sin modificar el carrito.
+    // Filtrar por tipo y categoría sin modificar el carrito.
+    const filtroTipo = document.getElementById('filtro-tipo-domicilio');
     const filtroCategoria = document.getElementById('filtro-categoria-domicilio');
-    if (filtroCategoria) {
-        filtroCategoria.addEventListener('change', () => {
-            const categoria = filtroCategoria.value;
+    const opcionesCategoria = filtroCategoria ? Array.from(filtroCategoria.options) : [];
 
-            tarjetas.forEach(tarjeta => {
-                tarjeta.hidden = categoria !== 'todas'
-                    && tarjeta.dataset.categoria !== categoria;
-            });
+    function actualizarSubcategorias() {
+        if (!filtroTipo || !filtroCategoria) return;
+
+        const tipoSel = filtroTipo.value;
+        filtroCategoria.hidden = (tipoSel === 'postres');
+
+        if (tipoSel === 'postres') {
+            filtroCategoria.value = 'todas';
+            return;
+        }
+
+        opcionesCategoria.forEach(opcion => {
+            if (opcion.value === 'todas') {
+                opcion.hidden = false;
+                opcion.disabled = false;
+                return;
+            }
+            const coincide = opcion.dataset.tipo === tipoSel;
+            opcion.hidden = !coincide;
+            opcion.disabled = !coincide;
         });
+
+        const actual = filtroCategoria.options[filtroCategoria.selectedIndex];
+        if (actual && actual.disabled) {
+            filtroCategoria.value = 'todas';
+        }
+    }
+
+    function aplicarFiltro() {
+        if (!filtroCategoria) return;
+
+        const tipoSel = filtroTipo ? filtroTipo.value : 'todos';
+        const catSel = filtroCategoria.value;
+
+        tarjetas.forEach(tarjeta => {
+            const coincideTipo = tipoSel === 'todos' || tarjeta.dataset.tipo === tipoSel;
+            const coincideCat = catSel === 'todas' || tarjeta.dataset.categoria === catSel;
+            tarjeta.hidden = !(coincideTipo && coincideCat);
+        });
+    }
+
+    if (filtroTipo) {
+        filtroTipo.addEventListener('change', () => {
+            actualizarSubcategorias();
+            aplicarFiltro();
+        });
+        actualizarSubcategorias();
+    }
+
+    if (filtroCategoria) {
+        filtroCategoria.addEventListener('change', aplicarFiltro);
+        aplicarFiltro();
     }
 
     // Productos actuales obtenidos del HTML generado por PHP
@@ -82,10 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const menos = document.createElement('button');
             menos.type = 'button';
             menos.textContent = '−';
-            menos.setAttribute(
-                'aria-label',
-                'Quitar uno de ' + item.nombre
-            );
+            menos.setAttribute('aria-label', 'Quitar uno de ' + item.nombre);
 
             const cantidad = document.createElement('span');
             cantidad.textContent = item.cantidad;
@@ -93,10 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const mas = document.createElement('button');
             mas.type = 'button';
             mas.textContent = '+';
-            mas.setAttribute(
-                'aria-label',
-                'Agregar uno de ' + item.nombre
-            );
+            mas.setAttribute('aria-label', 'Agregar uno de ' + item.nombre);
 
             menos.addEventListener('click', () => {
                 cambiarCantidad(item.id_producto, -1);
@@ -138,12 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (nuevaCantidad <= 50) {
 
             // Máximo 20 productos distintos
-            if (
-                !carrito[id] &&
-                Object.keys(carrito).length >= 20
-            ) {
-                errorElemento.textContent =
-                    'El carrito admite hasta 20 productos diferentes.';
+            if (!carrito[id] && Object.keys(carrito).length >= 20) {
+                errorElemento.textContent = 'El carrito admite hasta 20 productos diferentes.';
                 return;
             }
 
@@ -158,7 +194,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Agregar productos desde las tarjetas
     tarjetas.forEach(tarjeta => {
-
         const boton = tarjeta.querySelector('.agregar');
 
         boton.addEventListener('click', () => {
@@ -168,14 +203,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Validar antes de enviar
     formulario.addEventListener('submit', event => {
-
         if (Object.keys(carrito).length === 0) {
-
             event.preventDefault();
-
-            errorElemento.textContent =
-                'Agrega al menos un producto antes de continuar.';
-
+            errorElemento.textContent = 'Agrega al menos un producto antes de continuar.';
             return;
         }
 

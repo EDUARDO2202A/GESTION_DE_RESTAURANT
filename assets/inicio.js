@@ -278,4 +278,14 @@ document.addEventListener("DOMContentLoaded", () => {
         filtrarProductos();
     }
 
+    // =====================================
+    // 6. SUBIR HASTA ARRIBA CON ENLACES A #inicio
+    // =====================================
+    document.querySelectorAll('a[href="#inicio"]').forEach((enlace) => {
+        enlace.addEventListener("click", (evento) => {
+            evento.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    });
+
 });

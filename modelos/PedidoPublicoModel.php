@@ -19,7 +19,8 @@ class PedidoPublicoModel {
                     p.nombre,
                     p.descripcion,
                     p.precio,
-                    c.nombre AS categoria
+                    c.nombre AS categoria,
+                    COALESCE(c.tipo, 'comidas') AS tipo_categoria
                 FROM productos p
                 INNER JOIN categorias c
                     ON p.id_categoria = c.id_categoria

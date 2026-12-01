@@ -26,9 +26,12 @@ try {
     $errorMenu = true;
 }
 
-// Categorías existentes: no requieren una consulta adicional.
-$categorias = array_unique(array_column($productos, 'categoria'));
-sort($categorias, SORT_NATURAL | SORT_FLAG_CASE);
+// Categorías existentes con su tipo (comidas, bebidas, postres).
+$categorias = [];
+foreach ($productos as $prod) {
+    $categorias[$prod['categoria']] = $prod['tipo_categoria'];
+}
+uksort($categorias, 'strnatcasecmp');
 
 $mensajeError = $_GET['error'] ?? '';
 $pedidoConfirmado = null;
@@ -45,30 +48,29 @@ if (
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Pedir a domicilio | MipiWeb</title>
+    <title>Pedir a domicilio | El Rincón de los Pedidos</title>
 
-    <link rel="preconnect"
-          href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
           rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
-    <link rel="stylesheet"
-          href="assets/css/pedido_domicilio.css">
+    <link rel="stylesheet" href="assets/css/pedido_domicilio.css">
 
-    <!-- Estilo independiente del filtro para evitar CSS antiguo en caché -->
     <style>
         .filtro-domicilio {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
             margin: 0 0 20px;
         }
 
         .filtro-domicilio select {
             display: block;
-            width: min(320px, 100%);
+            width: min(260px, 100%);
             padding: 13px 16px;
             border: 2px solid var(--frambuesa, #CA2651);
             border-radius: 12px;
@@ -84,21 +86,20 @@ if (
             outline-offset: 3px;
         }
 
-        .productos-grid .producto[hidden] {
+        .productos-grid .producto[hidden],
+        [hidden] {
             display: none !important;
         }
     </style>
 
-    <script src="../assets/pedido_domicilio.js" defer></script>
+    <script src="../assets/pedido_domicilio.js?v=2" defer></script>
 </head>
 
 <body>
 
 <header class="barra">
-    <a class="logo" href="inicio.php">MipiWeb</a>
-    <a class="volver" href="inicio.php">
-        Volver al inicio
-    </a>
+    <a class="logo" href="inicio.php">El Rincón de los Pedidos</a>
+    <a class="volver" href="inicio.php">Volver al inicio</a>
 </header>
 
 <main class="contenedor">
@@ -106,19 +107,13 @@ if (
     <section class="encabezado">
         <span class="etiqueta">PEDIDOS A DOMICILIO</span>
         <h1>¿Qué se te antoja hoy?</h1>
-        <p>
-            Elige tus platillos favoritos y
-            prepara tu pedido.
-        </p>
+        <p>Elige tus platillos favoritos y prepara tu pedido.</p>
     </section>
 
     <?php if ($pedidoConfirmado !== null): ?>
-        <div class="mensaje exito"
-             role="status"
-             id="pedido-exitoso">
+        <div class="mensaje exito" role="status" id="pedido-exitoso">
             ¡Pedido #<?= $pedidoConfirmado ?> recibido!
-            El restaurante ya puede consultarlo
-            para comenzar a procesarlo.
+            El restaurante ya puede consultarlo para comenzar a procesarlo.
         </div>
     <?php endif; ?>
 
@@ -136,28 +131,23 @@ if (
             <h2>Selecciona tus platillos</h2>
 
             <?php if ($errorMenu): ?>
-
-                <p>
-                    No se pudo cargar el menú.
-                    Intenta actualizar la página.
-                </p>
-
+                <p>No se pudo cargar el menú. Intenta actualizar la página.</p>
             <?php elseif (empty($productos)): ?>
-
-                <p>
-                    No hay productos disponibles
-                    por el momento.
-                </p>
-
+                <p>No hay productos disponibles por el momento.</p>
             <?php else: ?>
 
-                <!-- FILTRO POR CATEGORÍA -->
+                <!-- FILTRO POR TIPO Y CATEGORÍA -->
                 <div class="filtro-domicilio">
-                    <select id="filtro-categoria-domicilio"
-                            aria-label="Filtrar por categoría">
-                        <option value="todas">Filtrar por categoría</option>
-                        <?php foreach ($categorias as $categoria): ?>
-                            <option value="<?= escapar($categoria) ?>">
+                    <select id="filtro-tipo-domicilio" aria-label="Filtrar por tipo">
+                        <option value="comidas">Comidas</option>
+                        <option value="bebidas">Bebidas</option>
+                        <option value="postres">Postres</option>
+                    </select>
+
+                    <select id="filtro-categoria-domicilio" aria-label="Filtrar por categoría">
+                        <option value="todas" data-tipo="todos">Todas las categorías</option>
+                        <?php foreach ($categorias as $categoria => $tipoCat): ?>
+                            <option value="<?= escapar($categoria) ?>" data-tipo="<?= escapar($tipoCat) ?>">
                                 <?= escapar($categoria) ?>
                             </option>
                         <?php endforeach; ?>
@@ -165,60 +155,41 @@ if (
                 </div>
 
                 <div class="productos-grid">
+                    <?php foreach ($productos as $producto): ?>
+                        <article class="producto"
+                            data-id="<?= (int)$producto['id_producto'] ?>"
+                            data-nombre="<?= escapar($producto['nombre']) ?>"
+                            data-precio="<?= escapar($producto['precio']) ?>"
+                            data-tipo="<?= escapar($producto['tipo_categoria']) ?>"
+                            data-categoria="<?= escapar($producto['categoria']) ?>">
 
-                <?php foreach ($productos as $producto): ?>
+                            <span class="categoria"><?= escapar($producto['categoria']) ?></span>
 
-                    <article class="producto"
-                        data-id="<?= (int)$producto['id_producto'] ?>"
-                        data-nombre="<?= escapar($producto['nombre']) ?>"
-                        data-precio="<?= escapar($producto['precio']) ?>"
-                        data-categoria="<?= escapar($producto['categoria']) ?>">
+                            <h3><?= escapar($producto['nombre']) ?></h3>
 
-                        <span class="categoria">
-                            <?= escapar($producto['categoria']) ?>
-                        </span>
+                            <p class="descripcion"><?= escapar($producto['descripcion'] ?? '') ?></p>
 
-                        <h3>
-                            <?= escapar($producto['nombre']) ?>
-                        </h3>
+                            <div class="producto-pie">
+                                <strong>$<?= number_format((float)$producto['precio'], 2) ?></strong>
 
-                        <p class="descripcion">
-                            <?= escapar($producto['descripcion'] ?? '') ?>
-                        </p>
-
-                        <div class="producto-pie">
-                            <strong>
-                                $<?= number_format(
-                                    (float)$producto['precio'],
-                                    2
-                                ) ?>
-                            </strong>
-
-                            <button type="button"
-                                    class="agregar">
-                                <span aria-hidden="true">+</span>
-                                Agregar
-                            </button>
-                        </div>
-                    </article>
-
-                <?php endforeach; ?>
-
+                                <button type="button" class="agregar">
+                                    <span aria-hidden="true">+</span>
+                                    Agregar
+                                </button>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
                 </div>
 
             <?php endif; ?>
-
         </section>
 
         <!-- CARRITO -->
         <aside class="panel-carrito">
-
             <h2>Tu carrito</h2>
 
             <div id="carrito-items">
-                <p class="vacio">
-                    Todavía no agregas productos.
-                </p>
+                <p class="vacio">Todavía no agregas productos.</p>
             </div>
 
             <div class="total">
@@ -226,113 +197,41 @@ if (
                 <strong id="carrito-total">$0.00</strong>
             </div>
 
-            <p class="aviso">
-                El total no incluye posibles
-                costos de entrega.
-            </p>
+            <p class="aviso">El total no incluye posibles costos de entrega.</p>
 
             <h2>Datos de entrega</h2>
 
-            <form
-                id="form-pedido"
-                method="POST"
-                action="../controladores/PedidoPublicoController.php">
-
-                <input
-                    type="hidden"
-                    name="csrf_pedido"
-                    value="<?= escapar($_SESSION['csrf_pedido']) ?>">
-
-                <input
-                    type="hidden"
-                    name="carrito"
-                    id="carrito-json">
+            <form id="form-pedido" method="POST" action="../controladores/PedidoPublicoController.php">
+                <input type="hidden" name="csrf_pedido" value="<?= escapar($_SESSION['csrf_pedido']) ?>">
+                <input type="hidden" name="carrito" id="carrito-json">
 
                 <label for="nombre">Nombre completo</label>
-                <input
-                    id="nombre"
-                    name="nombre"
-                    type="text"
-                    maxlength="120"
-                    autocomplete="name"
-                    required>
+                <input id="nombre" name="nombre" type="text" maxlength="120" autocomplete="name" required>
 
                 <label for="telefono">Teléfono</label>
-                <input
-                    id="telefono"
-                    name="telefono"
-                    type="tel"
-                    pattern="[0-9]{10}"
-                    minlength="10"
-                    maxlength="10"
-                    inputmode="numeric"
-                    placeholder="9861234567"
-                    autocomplete="tel"
-                    required>
+                <input id="telefono" name="telefono" type="tel" pattern="[0-9]{10}" minlength="10"
+                       maxlength="10" inputmode="numeric" placeholder="9861234567" autocomplete="tel" required>
 
-                <label for="direccion">
-                    Dirección de entrega
-                </label>
-                <textarea
-                    id="direccion"
-                    name="direccion"
-                    rows="3"
-                    maxlength="500"
-                    placeholder="Calle, número, colonia y localidad"
-                    required></textarea>
+                <label for="direccion">Dirección de entrega</label>
+                <textarea id="direccion" name="direccion" rows="3" maxlength="500"
+                          placeholder="Calle, número, colonia y localidad" required></textarea>
 
-                <label for="referencias">
-                    Referencias (opcional)
-                </label>
-                <textarea
-                    id="referencias"
-                    name="referencias"
-                    rows="2"
-                    maxlength="500"
-                    placeholder="Color de casa, entre calles..."></textarea>
+                <label for="referencias">Referencias (opcional)</label>
+                <textarea id="referencias" name="referencias" rows="2" maxlength="500"
+                          placeholder="Color de casa, entre calles..."></textarea>
 
-                <p id="error-carrito"
-                   class="error-carrito"
-                   role="alert"></p>
+                <p id="error-carrito" class="error-carrito" role="alert"></p>
 
-                <button
-                    type="submit"
-                    class="confirmar"
-                    id="btn-confirmar">
-                    Confirmar pedido
-                </button>
-
+                <button type="submit" class="confirmar" id="btn-confirmar">Confirmar pedido</button>
             </form>
-
         </aside>
     </div>
 
 </main>
 
 <footer class="pie">
-    MipiWeb · Pedidos a domicilio
+    El Rincón del Mejor Sazón
 </footer>
 
-    <!-- El filtro funciona aunque el navegador conserve el JS anterior -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const filtro = document.getElementById('filtro-categoria-domicilio');
-            if (!filtro) return;
-
-            const tarjetas = document.querySelectorAll('.productos-grid .producto');
-
-            function aplicarFiltro() {
-                const seleccion = filtro.value;
-
-                tarjetas.forEach(function (tarjeta) {
-                    tarjeta.hidden = seleccion !== 'todas' &&
-                        tarjeta.dataset.categoria !== seleccion;
-                });
-            }
-
-            filtro.addEventListener('change', aplicarFiltro);
-            aplicarFiltro();
-        });
-    </script>
 </body>
 </html>

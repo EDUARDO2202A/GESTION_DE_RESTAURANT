@@ -114,7 +114,7 @@ function escapar($valor) {
         }
     </style>
 
-    <script src="../assets/inicio.js?v=3" defer></script>
+    <script src="../assets/inicio.js?v=4" defer></script>
     <script src="../assets/reservas_disponibilidad.js?v=1" defer></script>
 </head>
 
