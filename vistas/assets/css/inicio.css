@@ -152,16 +152,22 @@ body.inicio-page {
     color: var(--texto-suave);
 }
 
-/* ===== PRODUCTOS ===== */
-
 /* ===== FILTRO DE CATEGORÍAS ===== */
 
 .menu-filtro {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 30px;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.menu-filtro .filtro-grupo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
 }
 
 .menu-filtro label {
@@ -173,13 +179,10 @@ body.inicio-page {
 .menu-filtro select {
     width: min(320px, 100%);
     padding: 14px 20px;
-
     border: 2px solid var(--frambuesa);
     border-radius: 14px;
-
     background: var(--blanco);
     color: var(--texto);
-
     font-family: "DM Sans", sans-serif;
     font-size: 1rem;
     cursor: pointer;
@@ -190,7 +193,11 @@ body.inicio-page {
     outline-offset: 2px;
 }
 
+[hidden] {
+    display: none !important;
+}
 
+/* ===== PRODUCTOS ===== */
 
 .productos-grid {
     display: grid;
@@ -198,24 +205,16 @@ body.inicio-page {
     grid-template-rows: 1fr;
     grid-auto-columns: calc((100% - 50px) / 3);
     gap: 25px;
-
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
-
     padding: 12px 4px 24px;
     -webkit-overflow-scrolling: touch;
 }
 
 .producto-card {
     min-width: 0;
-    scroll-snap-align: start;
-    
-}
-
-
-.producto-card {
     background: var(--blanco);
     border-radius: 22px;
     overflow: hidden;
@@ -288,6 +287,39 @@ body.inicio-page {
 .productos-grid::-webkit-scrollbar-thumb {
     background: rgba(0, 0, 0, 0.2);
     border-radius: 999px;
+}
+
+/* Fotografías del menú público */
+
+.producto-foto {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+    background: var(--crema);
+}
+
+.producto-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.producto-card:hover .producto-foto img {
+    transform: scale(1.05);
+}
+
+.producto-etiqueta {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+    padding: 8px 15px;
+    border-radius: 30px;
+    background: var(--blanco);
+    color: var(--texto);
+    font-weight: 700;
+    font-size: 0.85rem;
 }
 
 /* ===== SOBRE NOSOTROS ===== */
@@ -554,101 +586,6 @@ body.inicio-page {
     margin: 20px 0 0;
 }
 
-/* CELULARES */
-
-@media (max-width: 768px) {
-    .productos-grid {
-        grid-auto-columns: 78%;
-    }
-}
-
-@media (max-width: 600px) {
-    .seccion-reservaciones {
-        padding: 75px 0 90px;
-        border-radius: 25px 25px 0 0;
-    }
-
-    .form-reservacion {
-        padding: 25px 20px;
-    }
-
-    .reservas-grid {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-}
-
-
-/* Tablets */
-@media (min-width: 769px) and (max-width: 1024px) {
-    .productos-grid {
-        grid-auto-columns: calc((100% - 25px) / 2);
-    }
-}
-
-/* Celulares */
-@media (max-width: 768px) {
-    .productos-grid {
-        grid-auto-columns: 82%;
-        gap: 16px;
-    }
-}
-
-
-/* Fotografías del menú público */
-
-.producto-foto {
-    position: relative;
-    height: 190px;
-    overflow: hidden;
-    background: var(--crema);
-}
-
-.producto-foto img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
-}
-
-.producto-card:hover .producto-foto img {
-    transform: scale(1.05);
-}
-
-.producto-etiqueta {
-    position: absolute;
-    left: 15px;
-    bottom: 15px;
-
-    padding: 8px 15px;
-    border-radius: 30px;
-
-    background: var(--blanco);
-    color: var(--texto);
-    font-weight: 700;
-    font-size: 0.85rem;
-}
-
-.menu-filtro {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-}
-
-.menu-filtro .filtro-grupo {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-}
-[hidden] {
-    display: none !important;
-}
-
 /* ===== SELECCIÓN DE MESAS ===== */
 
 .selector-mesas {
@@ -679,22 +616,15 @@ body.inicio-page {
     align-items: center;
     justify-content: center;
     gap: 8px;
-
     min-height: 115px;
     padding: 18px;
-
     background: #FFFCF8;
     border: 2px solid #E5DDD6;
     border-radius: 16px;
-
     color: var(--texto);
     cursor: pointer;
     font-family: inherit;
-
-    transition:
-        border-color .2s,
-        background .2s,
-        transform .2s;
+    transition: border-color .2s, background .2s, transform .2s;
 }
 
 .mesa-opcion:hover {
@@ -723,32 +653,32 @@ body.inicio-page {
     transform: none;
 }
 
-@media (max-width: 480px) {
-    .mesas-disponibles {
-        grid-template-columns: 1fr;
-    }
-}
+/* ===== TABLETS ===== */
 
-@media (prefers-reduced-motion: reduce) {
-    .mesa-opcion {
-        transition: none;
+@media (min-width: 769px) and (max-width: 1024px) {
+    .productos-grid {
+        grid-auto-columns: calc((100% - 25px) / 2);
     }
 }
 
 /* ===== ADAPTACIÓN RESPONSIVA PARA CELULARES ===== */
+
 @media (max-width: 768px) {
     html,
     body.inicio-page {
         overflow-x: hidden;
     }
 
-    /* Navbar y menú hamburguesa */
+    /* Barra superior compacta en 1 sola línea */
     .navbar {
-        padding: 14px 0;
+        padding: 12px 0;
+        background: rgba(255, 249, 242, 0.96);
     }
 
     .nav-logo {
-        font-size: 1.2rem;
+        font-size: 1.05rem;
+        white-space: nowrap;
+        letter-spacing: -0.3px;
     }
 
     .nav-toggle {
@@ -764,8 +694,8 @@ body.inicio-page {
         background: rgba(255, 249, 242, 0.98);
         flex-direction: column;
         align-items: center;
-        gap: 16px;
-        padding: 20px;
+        gap: 14px;
+        padding: 18px;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     }
 
@@ -773,56 +703,66 @@ body.inicio-page {
         display: flex;
     }
 
-    /* Portada */
+    /* Portada proporcionada */
     .hero {
         position: relative;
         height: auto;
         min-height: 100svh;
-        padding: 95px 16px 50px;
+        padding: 85px 16px 40px;
     }
 
     .hero h1 {
-        font-size: clamp(2.4rem, 11vw, 3.8rem);
+        font-size: clamp(2.2rem, 10vw, 3.2rem);
         letter-spacing: -1px;
         word-break: break-word;
     }
 
     .hero-descripcion {
-        font-size: 1rem;
+        font-size: 0.98rem;
     }
 
     .hero-botones {
         flex-direction: column;
         width: 100%;
-        max-width: 290px;
+        max-width: 270px;
     }
 
     .hero-botones .boton {
         width: 100%;
         text-align: center;
-        padding: 13px 20px;
+        padding: 12px 18px;
+        font-size: 0.95rem;
     }
 
     /* Secciones */
+    #inicio,
+    #menu,
+    #reservar,
+    #nosotros {
+        scroll-margin-top: 65px;
+    }
+
     .seccion-menu,
     .seccion-nosotros,
     .seccion-reservaciones {
-        padding: 65px 0 80px;
+        padding: 55px 0 70px;
         border-radius: 24px 24px 0 0;
-        margin-top: -25px;
+        margin-top: -20px;
     }
 
     .encabezado-seccion h2,
     .seccion-nosotros h2,
     .reservas-encabezado h2 {
-        font-size: 2rem;
+        font-size: 1.85rem;
+    }
+
+    .nosotros-contenido p {
+        font-size: 1rem;
+        line-height: 1.7;
     }
 
     /* Filtros y carrusel de productos en 1 fila deslizable */
-    .menu-filtro {
-        width: 100%;
-    }
-
+    .menu-filtro,
     .menu-filtro .filtro-grupo,
     .menu-filtro select {
         width: 100%;
@@ -841,7 +781,7 @@ body.inicio-page {
 
     /* Formulario de reservaciones */
     .form-reservacion {
-        padding: 24px 18px;
+        padding: 22px 16px;
     }
 
     .reservas-grid {
@@ -850,3 +790,14 @@ body.inicio-page {
     }
 }
 
+@media (max-width: 480px) {
+    .mesas-disponibles {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mesa-opcion {
+        transition: none;
+    }
+}
