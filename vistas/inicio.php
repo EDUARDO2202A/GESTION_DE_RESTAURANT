@@ -1,12 +1,12 @@
 <?php
 session_start();
 
-// Mensaje de estado para el formulario de reservaciones.
+
 $estadoReserva = isset($_GET['reserva']) && is_string($_GET['reserva'])
     ? $_GET['reserva']
     : '';
 
-// Token de seguridad para reservaciones
+
 if (empty($_SESSION['csrf_reserva'])) {
     $_SESSION['csrf_reserva'] = bin2hex(random_bytes(32));
 }
@@ -17,12 +17,12 @@ require_once __DIR__ . '/../modelos/GaleriaModel.php';
 $conexion = new Conexion();
 $db = $conexion->conectar();
 
-// Información del restaurante
+
 $stmtRest = $db->prepare("SELECT * FROM restaurante LIMIT 1");
 $stmtRest->execute();
 $restaurante = $stmtRest->fetch();
 
-// Productos disponibles
+
 $sqlProductos = "SELECT p.*, c.nombre AS categoria, COALESCE(c.tipo, 'comidas') AS tipo_categoria
                  FROM productos p
                  INNER JOIN categorias c
@@ -34,7 +34,7 @@ $stmtProd = $db->prepare($sqlProductos);
 $stmtProd->execute();
 $platillos = $stmtProd->fetchAll();
 
-// Fotografías visibles de Nuestra historia (ordenadas desde el POS).
+
 $galeriaModel = new GaleriaModel();
 $fotosHistoria = $galeriaModel->listarActivas();
 
@@ -69,8 +69,9 @@ function escapar($valor) {
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
     <link rel="stylesheet" href="assets/css/inicio.css">
+    <link rel="stylesheet" href="assets/css/navidad.css?v=3">
 
-    <!-- Estilos de las fotografías de los productos -->
+
     <style>
         .producto-foto {
             position: relative;
@@ -113,17 +114,16 @@ function escapar($valor) {
         }
     </style>
 
-    <!-- JavaScript -->
     <script src="../assets/inicio.js?v=3" defer></script>
     <script src="../assets/reservas_disponibilidad.js?v=1" defer></script>
 </head>
 
 <body class="inicio-page">
 
-    <!-- ===== BARRA DE NAVEGACIÓN ===== -->
+
     <header class="navbar" id="navbar">
         <nav class="nav-contenedor" aria-label="Navegación principal">
-            <a href="#inicio" class="nav-logo">MIPI IWEB</a>
+            <a href="#inicio" class="nav-logo">Un rincón solo para ti</a>
 
             <button class="nav-toggle" id="nav-toggle" type="button"
                     aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-enlaces">
@@ -141,15 +141,33 @@ function escapar($valor) {
         </nav>
     </header>
 
-    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  
     <main class="pagina-principal">
 
-        <!-- ===== PORTADA ===== -->
+  
         <section id="inicio" class="hero">
             <div class="hero-contenido">
-                <span class="etiqueta">BIENVENIDO A MIPI IWEB</span>
+                <span class="etiqueta">UN MUNDO DE SABORES TE ESPERA EN:</span>
 
-                <h1><?= escapar($restaurante['nombre'] ?? 'MipiWeb') ?></h1>
+                
+<?php
+$nombrePortada = trim((string)($restaurante['nombre'] ?? 'MipiWeb'));
+
+$esRinconDelSabor = preg_match(
+    '/^rinc[oó]n\s+del\s+sabor$/iu',
+    $nombrePortada
+) === 1;
+?>
+
+<h1>
+    <?php if ($esRinconDelSabor): ?>
+        <span class="hero-titulo-primera">Rincón Del</span>
+        <span class="hero-titulo-segunda">Sabor</span>
+    <?php else: ?>
+        <?= escapar($nombrePortada) ?>
+    <?php endif; ?>
+</h1>
+
 
                 <p class="hero-descripcion">
                     <?= escapar($restaurante['descripcion'] ?? 'Cocina para uno, cocina para todos.') ?>
@@ -161,7 +179,7 @@ function escapar($valor) {
                     <a href="#nosotros" class="boton boton-secundario">Conócenos</a>
                 </div>
 
-                <span class="indicador-scroll">Desliza para descubrir ↓</span>
+                <span class="indicador-scroll">Desliza hacia abajo para descubrir mas...</span>
             </div>
         </section>
 
@@ -312,7 +330,7 @@ function escapar($valor) {
                         </select>
                     </div>
 
-<!-- SELECCIÓN DE MESAS DISPONIBLES -->
+
 <div class="selector-mesas">
     <h3>Elige tu mesa</h3>
 
@@ -381,10 +399,6 @@ function escapar($valor) {
 
     </main>
 
-    <!-- ===== PIE DE PÁGINA ===== -->
+    
     <footer class="pie-pagina">
-        <p><?= escapar($restaurante['nombre'] ?? 'MipiWeb') ?> · Creado por equipo de diseño MIPI_SD</p>
-    </footer>
-
-</body>
-</html>
+        <p><?= escapar($restaurante['nombre'] ?? 'MipiWeb') ?> · Equipo de Desarrollo Eduardo Calan, David Coba & Ruben Leon.

@@ -1,0 +1,233 @@
+/* Rincón del Sabor | Navidad v3
+   Estilo de portada solamente. Cargar DESPUÉS de inicio.css.
+   Para retirar el tema en enero, quitar el link a navidad.css de inicio.php.
+*/
+
+.inicio-page .hero {
+    isolation: isolate;
+    background: #fff9f2;
+    overflow: hidden;
+}
+
+/* Ornamentos tomados de la referencia que elegiste. */
+.inicio-page .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(112px, 12vw, 190px);
+    background-image:
+        url('../img/navidad/ramas-izquierda.png'),
+        url('../img/navidad/ramas-derecha.png');
+    background-repeat: no-repeat;
+    background-position: left top, right top;
+    background-size: auto 100%, auto 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Paisaje pastel inferior. No bloquea botones ni enlaces. */
+.inicio-page .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(160px, 17vw, 285px);
+    background: url('../img/navidad/paisaje-inferior.png') center bottom / 100% auto no-repeat;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.inicio-page .hero-contenido {
+    position: relative;
+    z-index: 2;
+    width: min(1130px, 92%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 0 0 40px;
+    transform: translateY(35px);
+}
+
+.inicio-page .hero .etiqueta {
+    position: relative;
+    margin: 0 0 60px;
+    font-size: clamp(.72rem, .9vw, .9rem);
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: .26em;
+    text-transform: uppercase;
+}
+
+/* Ramita central entre etiqueta y título */
+.inicio-page .hero .etiqueta::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    width: clamp(115px, 10vw, 160px);
+    height: 42px;
+    background: url('../img/navidad/acebo.svg') center / contain no-repeat;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.inicio-page .hero h1 {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0;
+    font-size: clamp(4.5rem, 8.1vw, 9.35rem);
+    line-height: .95;
+    font-weight: 800;
+    letter-spacing: -.055em;
+    text-align: center;
+}
+
+/* Saltos de línea EXPLÍCITOS: Rincón Del / Sabor.
+   Evita que el navegador divida "Rincón / del Sabor". */
+.inicio-page .hero h1 .hero-titulo-primera,
+.inicio-page .hero h1 .hero-titulo-segunda {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin-inline: auto;
+    white-space: nowrap;
+}
+
+.inicio-page .hero h1 .hero-titulo-primera {
+    position: relative;
+}
+
+/* Gorro anclado a la R, en lugar de a la caja completa de h1 */
+.inicio-page .hero h1 .hero-titulo-primera::before {
+    content: "";
+    position: absolute;
+    width: 1.40em;
+    height: 1.19em;
+    top: -.29em;
+    left: -.52em;
+    background: url('../img/navidad/gorro-referencia.png') center / contain no-repeat;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.inicio-page .hero-descripcion {
+    margin: 4px 0 0;
+    max-width: 730px;
+    font-size: clamp(1.1rem, 1.75vw, 1.55rem);
+    line-height: 1.5;
+    color: var(--texto-suave);
+}
+
+.inicio-page .hero-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 15px;
+}
+
+.inicio-page .hero-botones .boton {
+    padding: 15px 28px;
+}
+
+.inicio-page .hero .indicador-scroll {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-top: 52px;
+    font-size: .86rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--texto-suave);
+}
+
+.inicio-page .hero .indicador-scroll::before {
+    content: "⌄";
+    display: block;
+    font: 700 2.05rem/1 'Outfit', sans-serif;
+    color: var(--frambuesa);
+    animation: navidad-flecha 2s ease-in-out infinite;
+}
+
+@keyframes navidad-flecha {
+    0%, 100% {transform: translateY(-3px); opacity: .65}
+    50% {transform: translateY(3px); opacity: 1}
+}
+
+.inicio-page .navbar {
+    z-index: 10;
+}
+
+/* Tamaño mediano y pantallas bajas */
+@media (max-height: 760px) and (min-width: 769px) {
+    .inicio-page .hero-contenido { gap: 11px; padding-bottom: 20px; transform: translateY(24px); }
+    .inicio-page .hero .etiqueta { margin-bottom: 29px; }
+    .inicio-page .hero h1 { font-size: clamp(4rem, 6.65vw, 7.6rem); }
+    .inicio-page .hero .indicador-scroll { margin-top: 18px; }
+    .inicio-page .hero::after { height: clamp(145px, 16.5vw, 240px); }
+}
+
+/* Celulares */
+@media (max-width: 768px) {
+    .inicio-page .hero::before {
+        height: 86px;
+        opacity: .67;
+        background-size: auto 86px, auto 86px;
+    }
+    .inicio-page .hero::after {
+        height: 125px;
+        background-image:
+            url('../img/navidad/arboles-izquierda.png'),
+            url('../img/navidad/regalos-derecha.png');
+        background-position: left bottom, right bottom;
+        background-repeat: no-repeat;
+        background-size: auto 125px, auto 125px;
+    }
+    .inicio-page .hero-contenido {
+        width: min(94%, 620px);
+        gap: 17px;
+        padding: 35px 0 60px;
+        transform: none;
+    }
+    .inicio-page .hero .etiqueta {
+        font-size: .68rem;
+        letter-spacing: .14em;
+        max-width: 85%;
+        margin-bottom: 25px;
+    }
+    .inicio-page .hero .etiqueta::after {
+        width: 105px;
+        top: calc(100% + 5px);
+    }
+    .inicio-page .hero h1 {
+        font-size: clamp(2.75rem, 10.2vw, 5.7rem);
+        letter-spacing: -.06em;
+        line-height: 1;
+    }
+    .inicio-page .hero h1 .hero-titulo-primera::before {
+        width: 1.18em;
+        height: 1em;
+        top: -.29em;
+        left: -.34em;
+    }
+    .inicio-page .hero-descripcion {
+        margin-top: 6px;
+    }
+    .inicio-page .hero-botones { margin-top: 6px; gap: 10px; }
+    .inicio-page .hero-botones .boton { padding: 12px 18px; }
+    .inicio-page .hero .indicador-scroll { margin-top: 15px; }
+}
+
+@media (max-width: 430px) {
+    .inicio-page .hero h1 { font-size: clamp(2.25rem, 10.3vw, 3.2rem); }
+    .inicio-page .hero h1 .hero-titulo-primera::before { left: -.26em; }
+    .inicio-page .hero::after { height: 100px; background-size: auto 100px, auto 100px; }
+    .inicio-page .hero::before { opacity: .42; background-size: auto 65px, auto 65px; height: 65px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inicio-page .hero .indicador-scroll::before { animation: none; }
+}
