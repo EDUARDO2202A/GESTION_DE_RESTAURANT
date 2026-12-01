@@ -23,7 +23,7 @@ $stmtRest->execute();
 $restaurante = $stmtRest->fetch();
 
 // Productos disponibles
-$sqlProductos = "SELECT p.*, c.nombre AS categoria
+$sqlProductos = "SELECT p.*, c.nombre AS categoria, COALESCE(c.tipo, 'comidas') AS tipo_categoria
                  FROM productos p
                  INNER JOIN categorias c
                     ON p.id_categoria = c.id_categoria
@@ -39,18 +39,18 @@ $galeriaModel = new GaleriaModel();
 $fotosHistoria = $galeriaModel->listarActivas();
 
 $categoriasMenu = [];
-
 foreach ($platillos as $producto) {
-    $categoriasMenu[$producto['id_categoria']] = $producto['categoria'];
+    $categoriasMenu[(int)$producto['id_categoria']] = [
+        'nombre' => $producto['categoria'],
+        'tipo'   => $producto['tipo_categoria'],
+    ];
 }
 
-asort($categoriasMenu);
-
+uasort($categoriasMenu, fn($a, $b) => strcmp($a['nombre'], $b['nombre']));
 
 function escapar($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -173,27 +173,36 @@ function escapar($valor) {
                     <p>Platillos preparados para disfrutar y compartir.</p>
                 </div>
 
-<?php if (!empty($platillos)): ?>
-    <div class="menu-filtro">
-        <label for="filtro-categoria">Explorar por categoría</label>
+                <?php if (!empty($platillos)): ?>
+                    <div class="menu-filtro">
+                        <div class="filtro-grupo">
+                            <label for="filtro-tipo">Tipo</label>
+                            <select id="filtro-tipo">
+                                <option value="comidas">Comidas</option>
+                                <option value="bebidas">Bebidas</option>
+                                <option value="postres">Postres</option>
+                            </select>
+                        </div>
 
-        <select id="filtro-categoria">
-            <option value="todas">Todas las categorías</option>
-
-            <?php foreach ($categoriasMenu as $id => $nombre): ?>
-                <option value="<?= (int)$id ?>">
-                    <?= escapar($nombre) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-<?php endif; ?>
-
+                        <div class="filtro-grupo">
+                            <label for="filtro-categoria">Explorar por categoría</label>
+                            <select id="filtro-categoria">
+                                <option value="todas" data-tipo="todos">Todas las categorías</option>
+                                <?php foreach ($categoriasMenu as $id => $cat): ?>
+                                    <option value="<?= (int)$id ?>" data-tipo="<?= escapar($cat['tipo']) ?>">
+                                        <?= escapar($cat['nombre']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <div class="productos-grid">
                     <?php foreach ($platillos as $producto): ?>
                         <article
                             class="producto-card revelar"
+                            data-tipo="<?= escapar($producto['tipo_categoria']) ?>"
                             data-categoria="<?= (int)$producto['id_categoria'] ?>">
 
                             <?php if (!empty($producto['imagen'])): ?>

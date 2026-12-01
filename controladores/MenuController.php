@@ -28,8 +28,8 @@ function subirImagen(): ?string {
         throw new RuntimeException('imagen');
     }
 
-    // Máximo 2 MB
-    if ((int)$_FILES['imagen']['size'] > 2 * 1024 * 1024) {
+    // Máximo 10 MB
+    if ((int)$_FILES['imagen']['size'] > 10 * 1024 * 1024) {
         throw new RuntimeException('imagen');
     }
 
@@ -64,11 +64,12 @@ try {
         validarCsrfMenu();
         $nombre = trim($_POST['nombre'] ?? '');
         $area   = $_POST['area'] ?? 'cocina';
-        if ($nombre === '' || !in_array($area, ['cocina', 'barra'], true)) {
+        $tipo   = $_POST['tipo'] ?? 'comidas';
+        if ($nombre === '' || !in_array($area, ['cocina', 'barra'], true) || !in_array($tipo, ['comidas', 'bebidas', 'postres'], true)) {
             header('Location: ../vistas/menu_pos.php?error=campos');
             exit;
         }
-        $modelo->crearCategoria($nombre, $area);
+        $modelo->crearCategoria($nombre, $area, $tipo);
         header('Location: ../vistas/menu_pos.php?ok=cat_creada');
         exit;
     }
@@ -78,11 +79,12 @@ try {
         $id     = (int)($_POST['id_categoria'] ?? 0);
         $nombre = trim($_POST['nombre'] ?? '');
         $area   = $_POST['area'] ?? 'cocina';
-        if ($id <= 0 || $nombre === '' || !in_array($area, ['cocina', 'barra'], true)) {
+        $tipo   = $_POST['tipo'] ?? 'comidas';
+        if ($id <= 0 || $nombre === '' || !in_array($area, ['cocina', 'barra'], true) || !in_array($tipo, ['comidas', 'bebidas', 'postres'], true)) {
             header('Location: ../vistas/menu_pos.php?error=campos');
             exit;
         }
-        $modelo->actualizarCategoria($id, $nombre, $area);
+        $modelo->actualizarCategoria($id, $nombre, $area, $tipo);
         header('Location: ../vistas/menu_pos.php?ok=cat_editada');
         exit;
     }
@@ -131,11 +133,32 @@ try {
         header('Location: ../vistas/menu_pos.php?ok=prod_estado');
         exit;
     }
+
+    if ($accion === 'eliminar_categoria' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        validarCsrfMenu();
+        $id = (int)($_POST['id_categoria'] ?? 0);
+        if ($id > 0) {
+            $modelo->eliminarCategoria($id);
+        }
+        header('Location: ../vistas/menu_pos.php?ok=cat_eliminada');
+        exit;
+    }
+
+    if ($accion === 'eliminar_producto' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        validarCsrfMenu();
+        $id = (int)($_POST['id_producto'] ?? 0);
+        if ($id > 0) {
+            $modelo->eliminarProducto($id);
+        }
+        header('Location: ../vistas/menu_pos.php?ok=prod_eliminado');
+        exit;
+    }
+} catch (PDOException $e) {
+    $err = $e->getCode() === '23503' ? 'en_uso' : 'bd';
+    header('Location: ../vistas/menu_pos.php?error=' . $err);
+    exit;
 } catch (RuntimeException $e) {
     header('Location: ../vistas/menu_pos.php?error=imagen');
-    exit;
-} catch (PDOException $e) {
-    header('Location: ../vistas/menu_pos.php?error=bd');
     exit;
 }
 

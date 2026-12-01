@@ -193,38 +193,88 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================
-    // 5. FILTRAR PRODUCTOS POR CATEGORÍA
+    // 5. FILTRAR PRODUCTOS POR TIPO Y CATEGORÍA
     // =====================================
-    console.log("EL FILTRO DE CATEGORÍAS SE ESTÁ EJECUTANDO");
-
+    const filtroTipo = document.getElementById("filtro-tipo");
     const filtroCategoria = document.getElementById("filtro-categoria");
     const contenedorProductos = document.querySelector(".productos-grid");
 
     if (filtroCategoria && contenedorProductos) {
 
-        const productos = contenedorProductos.querySelectorAll(
-            ".producto-card"
-        );
+        const productos = contenedorProductos.querySelectorAll(".producto-card");
+        const opcionesCategoria = Array.from(filtroCategoria.options);
+
+        function actualizarSubcategorias() {
+            if (!filtroTipo) return;
+
+            const tipoSeleccionado = filtroTipo.value;
+            const grupoCategoria = filtroCategoria.closest(".filtro-grupo");
+
+            if (grupoCategoria) {
+                grupoCategoria.hidden = (tipoSeleccionado === "postres");
+            }
+            if (tipoSeleccionado === "postres") {
+                filtroCategoria.value = "todas";
+                return;
+            }
+
+            opcionesCategoria.forEach((opcion) => {
+                if (opcion.value === "todas") {
+                    opcion.hidden = false;
+                    opcion.disabled = false;
+                    return;
+                }
+
+                const coincide =
+                    tipoSeleccionado === "todos" ||
+                    opcion.dataset.tipo === tipoSeleccionado;
+
+                opcion.hidden = !coincide;
+                opcion.disabled = !coincide;
+            });
+
+            // Si la categoría elegida ya no pertenece al tipo, reiniciar a "todas"
+            const opcionActual = filtroCategoria.options[filtroCategoria.selectedIndex];
+            if (opcionActual && opcionActual.disabled) {
+                filtroCategoria.value = "todas";
+            }
+        }
 
         function filtrarProductos() {
+            const tipoSeleccionado = filtroTipo ? filtroTipo.value : "todos";
             const categoriaSeleccionada = filtroCategoria.value;
+            const ocultarEtiqueta = categoriaSeleccionada !== "todas";
 
             productos.forEach((producto) => {
-                const categoriaProducto = producto.dataset.categoria;
+                const coincideTipo =
+                    tipoSeleccionado === "todos" ||
+                    producto.dataset.tipo === tipoSeleccionado;
 
-                const mostrar =
+                const coincideCategoria =
                     categoriaSeleccionada === "todas" ||
-                    categoriaSeleccionada === categoriaProducto;
+                    producto.dataset.categoria === categoriaSeleccionada;
 
-                producto.hidden = !mostrar;
+                producto.hidden = !(coincideTipo && coincideCategoria);
+
+                const etiqueta = producto.querySelector(".producto-etiqueta, .producto-decoracion span");
+                if (etiqueta) {
+                    etiqueta.hidden = ocultarEtiqueta;
+                }
             });
 
             // Regresar el carrusel al principio
             contenedorProductos.scrollLeft = 0;
         }
 
-        filtroCategoria.addEventListener("change", filtrarProductos);
+        if (filtroTipo) {
+            filtroTipo.addEventListener("change", () => {
+                actualizarSubcategorias();
+                filtrarProductos();
+            });
+            actualizarSubcategorias();
+        }
 
+        filtroCategoria.addEventListener("change", filtrarProductos);
         filtrarProductos();
     }
 

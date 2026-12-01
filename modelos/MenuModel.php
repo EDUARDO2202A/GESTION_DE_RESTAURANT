@@ -11,23 +11,23 @@ class MenuModel {
 
     // --- CATEGORÍAS ---
     public function listarCategorias(): array {
-        return $this->pdo->query("SELECT id_categoria, nombre, area FROM categorias ORDER BY id_categoria ASC")->fetchAll();
+        return $this->pdo->query("SELECT id_categoria, nombre, area, tipo FROM categorias ORDER BY id_categoria ASC")->fetchAll();
     }
 
     public function obtenerCategoria(int $id) {
-        $stmt = $this->pdo->prepare("SELECT id_categoria, nombre, area FROM categorias WHERE id_categoria = :id");
+        $stmt = $this->pdo->prepare("SELECT id_categoria, nombre, area, tipo FROM categorias WHERE id_categoria = :id");
         $stmt->execute([':id' => $id]);
         return $stmt->fetch();
     }
 
-    public function crearCategoria(string $nombre, string $area): bool {
-        $stmt = $this->pdo->prepare("INSERT INTO categorias (nombre, area) VALUES (:nombre, :area)");
-        return $stmt->execute([':nombre' => $nombre, ':area' => $area]);
+    public function crearCategoria(string $nombre, string $area, string $tipo): bool {
+        $stmt = $this->pdo->prepare("INSERT INTO categorias (nombre, area, tipo) VALUES (:nombre, :area, :tipo)");
+        return $stmt->execute([':nombre' => $nombre, ':area' => $area, ':tipo' => $tipo]);
     }
 
-    public function actualizarCategoria(int $id, string $nombre, string $area): bool {
-        $stmt = $this->pdo->prepare("UPDATE categorias SET nombre = :nombre, area = :area WHERE id_categoria = :id");
-        return $stmt->execute([':nombre' => $nombre, ':area' => $area, ':id' => $id]);
+    public function actualizarCategoria(int $id, string $nombre, string $area, string $tipo): bool {
+        $stmt = $this->pdo->prepare("UPDATE categorias SET nombre = :nombre, area = :area, tipo = :tipo WHERE id_categoria = :id");
+        return $stmt->execute([':nombre' => $nombre, ':area' => $area, ':tipo' => $tipo, ':id' => $id]);
     }
 
     // --- PRODUCTOS ---
@@ -88,4 +88,15 @@ class MenuModel {
                 ORDER BY c.nombre ASC, p.nombre ASC";
         return $this->pdo->query($sql)->fetchAll();
     }
+
+    public function eliminarCategoria(int $id): bool {
+        $stmt = $this->pdo->prepare("DELETE FROM categorias WHERE id_categoria = :id");
+        return $stmt->execute([':id' => $id]);
+    }
+
+    public function eliminarProducto(int $id): bool {
+        $stmt = $this->pdo->prepare("DELETE FROM productos WHERE id_producto = :id");
+        return $stmt->execute([':id' => $id]);
+    }
+    
 }

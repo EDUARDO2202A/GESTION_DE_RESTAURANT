@@ -16,16 +16,19 @@ $editCat  = isset($_GET['editar_cat']) ? $modelo->obtenerCategoria((int)$_GET['e
 $editProd = isset($_GET['editar_prod']) ? $modelo->obtenerProducto((int)$_GET['editar_prod']) : null;
 
 $oks = [
-    'cat_creada'   => 'Categoría creada.',
-    'cat_editada'  => 'Categoría actualizada.',
-    'prod_creado'  => 'Producto agregado al menú.',
-    'prod_editado' => 'Producto actualizado.',
-    'prod_estado'  => 'Disponibilidad actualizada.',
+    'cat_eliminada'  => 'Categoría eliminada.',
+    'prod_eliminado' => 'Producto eliminado.',
+    'cat_creada'     => 'Categoría creada.',
+    'cat_editada'    => 'Categoría actualizada.',
+    'prod_creado'    => 'Producto agregado al menú.',
+    'prod_editado'   => 'Producto actualizado.',
+    'prod_estado'    => 'Disponibilidad actualizada.',
 ];
 $errores = [
+    'en_uso' => 'No se puede eliminar porque ya tiene productos o pedidos registrados (usa Pausar).',
     'csrf'   => 'Sesión inválida. Actualiza la página e intenta de nuevo.',
     'campos' => 'Revisa los campos obligatorios y que el precio no sea negativo.',
-    'imagen' => 'La imagen debe ser JPG, PNG o WebP y pesar máximo 2 MB.',
+    'imagen' => 'La imagen debe ser JPG, PNG o WebP y pesar máximo 10 MB.',
     'bd'     => 'Error en base de datos (posible categoría duplicada).',
 ];
 $msgOk    = $oks[$_GET['ok'] ?? ''] ?? '';
@@ -70,6 +73,14 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                         <option value="barra" <?= ($editCat && $editCat['area'] === 'barra') ? 'selected' : '' ?>>Barra</option>
                     </select>
                 </div>
+                <div>
+                    <label>Tipo en el menú</label>
+                    <select name="tipo" required>
+                        <option value="comidas" <?= ($editCat && ($editCat['tipo'] ?? '') === 'comidas') ? 'selected' : '' ?>>Comidas</option>
+                        <option value="bebidas" <?= ($editCat && ($editCat['tipo'] ?? '') === 'bebidas') ? 'selected' : '' ?>>Bebidas</option>
+                        <option value="postres" <?= ($editCat && ($editCat['tipo'] ?? '') === 'postres') ? 'selected' : '' ?>>Postres</option>
+                    </select>
+                </div>
             </div>
 
             <button type="submit">
@@ -82,14 +93,24 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
         </form>
 
         <table>
-            <thead><tr><th>ID</th><th>Categoría</th><th>Área</th><th>Acción</th></tr></thead>
+            <thead><tr><th>ID</th><th>Categoría</th><th>Área</th><th>Tipo</th><th>Acción</th></tr></thead>
             <tbody>
                 <?php foreach ($categorias as $c): ?>
                     <tr>
                         <td><?= (int)$c['id_categoria'] ?></td>
                         <td><?= htmlspecialchars($c['nombre']) ?></td>
                         <td><?= htmlspecialchars(ucfirst($c['area'])) ?></td>
-                        <td><a href="menu_pos.php?editar_cat=<?= (int)$c['id_categoria'] ?>">Editar</a></td>
+                        <td><?= htmlspecialchars(ucfirst($c['tipo'] ?? 'comidas')) ?></td>
+                        <td>
+                            <a href="menu_pos.php?editar_cat=<?= (int)$c['id_categoria'] ?>">Editar</a>
+                            <form action="../controladores/MenuController.php" method="POST" class="form-inline"
+                                  onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                <input type="hidden" name="accion" value="eliminar_categoria">
+                                <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
+                                <input type="hidden" name="id_categoria" value="<?= (int)$c['id_categoria'] ?>">
+                                <button type="submit">Eliminar</button>
+                            </form>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -166,6 +187,13 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                                 <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
                                 <input type="hidden" name="id_producto" value="<?= (int)$p['id_producto'] ?>">
                                 <button type="submit"><?= $disp ? 'Pausar' : 'Activar' ?></button>
+                            </form>
+                            <form action="../controladores/MenuController.php" method="POST" class="form-inline"
+                                  onsubmit="return confirm('¿Eliminar este producto?');">
+                                <input type="hidden" name="accion" value="eliminar_producto">
+                                <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
+                                <input type="hidden" name="id_producto" value="<?= (int)$p['id_producto'] ?>">
+                                <button type="submit">Eliminar</button>
                             </form>
                         </td>
                     </tr>
