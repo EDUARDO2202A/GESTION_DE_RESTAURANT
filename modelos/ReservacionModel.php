@@ -61,7 +61,6 @@ class ReservacionModel {
         return $this->pdo->query($sql)->fetchAll();
     }
 
-   
     public function gestionar(
         int $idReservacion,
         string $accion,
@@ -93,7 +92,6 @@ class ReservacionModel {
                 );
             }
 
-         
             if ($accion === 'rechazar') {
 
                 $stmt = $this->pdo->prepare(
@@ -109,9 +107,6 @@ class ReservacionModel {
 
             } else {
 
-             
-
-               
                 $zona = new DateTimeZone('America/Merida');
 
                 $fechaReserva = new DateTimeImmutable(
@@ -125,14 +120,12 @@ class ReservacionModel {
                     );
                 }
 
-               
                 if ($idMesa === null || $idMesa <= 0) {
                     throw new RuntimeException(
                         'Selecciona una mesa.'
                     );
                 }
 
-         
                 $stmt = $this->pdo->prepare(
                     "SELECT id_mesa, capacidad
                      FROM mesas
@@ -149,7 +142,6 @@ class ReservacionModel {
                     );
                 }
 
-           
                 if ((int)$mesa['capacidad'] < (int)$reserva['num_personas']) {
                     throw new RuntimeException(
                         'La mesa no tiene capacidad suficiente.'
@@ -198,7 +190,6 @@ class ReservacionModel {
                 ]);
             }
 
-            // 4. Guardar cambios
             $this->pdo->commit();
 
         } catch (Throwable $e) {
@@ -222,7 +213,8 @@ class ReservacionModel {
 
         $sql = "SELECT m.id_mesa, m.numero, m.capacidad
                 FROM mesas m
-                WHERE m.capacidad >= :personas
+                WHERE m.estado = 'libre'
+                  AND m.capacidad >= :personas
                   AND NOT EXISTS (
                       SELECT 1
                       FROM reservaciones r
@@ -266,17 +258,17 @@ class ReservacionModel {
         }
 
         $fin = $inicio->modify('+2 hours')
-                      ->format('Y-m-d H:i:s');
+                    ->format('Y-m-d H:i:s');
 
         $this->pdo->beginTransaction();
 
         try {
             // Bloquear esta mesa mientras se confirma.
             $stmtMesa = $this->pdo->prepare(
-                "SELECT id_mesa, capacidad
-                 FROM mesas
-                 WHERE id_mesa = :mesa
-                 FOR UPDATE"
+                "SELECT id_mesa, capacidad, estado
+                FROM mesas
+                WHERE id_mesa = :mesa
+                FOR UPDATE"
             );
 
             $stmtMesa->execute([':mesa' => $idMesa]);
@@ -284,6 +276,7 @@ class ReservacionModel {
 
             if (
                 !$mesa ||
+                $mesa['estado'] !== 'libre' ||
                 (int)$mesa['capacidad'] < $personas
             ) {
                 throw new RuntimeException('ocupada');
@@ -292,12 +285,12 @@ class ReservacionModel {
             // Comprobar disponibilidad nuevamente.
             $stmtConflicto = $this->pdo->prepare(
                 "SELECT COUNT(*)
-                 FROM reservaciones
-                 WHERE id_mesa = :mesa
-                   AND estado = 'confirmada'
-                   AND fecha_hora < CAST(:fin AS timestamp)
-                   AND fecha_hora + INTERVAL '2 hours'
-                       > CAST(:inicio AS timestamp)"
+                FROM reservaciones
+                WHERE id_mesa = :mesa
+                AND estado = 'confirmada'
+                AND fecha_hora < CAST(:fin AS timestamp)
+                AND fecha_hora + INTERVAL '2 hours'
+                    > CAST(:inicio AS timestamp)"
             );
 
             $stmtConflicto->execute([
@@ -313,24 +306,24 @@ class ReservacionModel {
             // Guardar como confirmada, no pendiente.
             $stmt = $this->pdo->prepare(
                 "INSERT INTO reservaciones
-                 (
+                (
                     id_mesa,
                     nombre_contacto,
                     telefono,
                     fecha_hora,
                     num_personas,
                     estado
-                 )
-                 VALUES
-                 (
+                )
+                VALUES
+                (
                     :mesa,
                     :nombre,
                     :telefono,
                     :fecha,
                     :personas,
                     'confirmada'
-                 )
-                 RETURNING id_reservacion"
+                )
+                RETURNING id_reservacion"
             );
 
             $stmt->execute([

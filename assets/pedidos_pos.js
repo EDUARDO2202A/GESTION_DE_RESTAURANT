@@ -1,4 +1,3 @@
-
 // ===== PEDIDOS POS =====
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -7,13 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // PANELES SUPERIORES
     // -----------------------------
 
-    const botonesPanel = document.querySelectorAll(
-        "[data-panel]"
-    );
-
-    const paneles = document.querySelectorAll(
-        ".panel-extra"
-    );
+    const botonesPanel = document.querySelectorAll("[data-panel]");
+    const paneles = document.querySelectorAll(".panel-extra");
+    const clavePanel = "pos_panel_abierto";
 
     function cerrarPaneles() {
         paneles.forEach(panel => {
@@ -25,36 +20,62 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function abrirPanel(idPanel) {
+        const panel = document.getElementById(idPanel);
+        const boton = document.querySelector(`[data-panel="${idPanel}"]`);
+        if (!panel || !boton) return;
+
+        cerrarPaneles();
+        panel.hidden = false;
+        boton.setAttribute("aria-expanded", "true");
+    }
+
+    // Restaurar panel si se acaba de enviar un formulario desde adentro
+    const panelGuardado = sessionStorage.getItem(clavePanel);
+    if (panelGuardado) {
+        sessionStorage.removeItem(clavePanel);
+        try {
+            const datos = JSON.parse(panelGuardado);
+            if (Date.now() - datos.t < 30000 && datos.id) {
+                abrirPanel(datos.id);
+            }
+        } catch (_) {}
+    }
+
     botonesPanel.forEach(boton => {
-        boton.setAttribute("aria-expanded", "false");
+        if (!boton.hasAttribute("aria-expanded")) {
+            boton.setAttribute("aria-expanded", "false");
+        }
 
         boton.addEventListener("click", () => {
-            const panel = document.getElementById(
-                boton.dataset.panel
-            );
-
+            const panel = document.getElementById(boton.dataset.panel);
             if (!panel) return;
 
             const estabaCerrado = panel.hidden;
-
             cerrarPaneles();
 
             if (estabaCerrado) {
-                panel.hidden = false;
-
-                boton.setAttribute(
-                    "aria-expanded",
-                    "true"
-                );
+                abrirPanel(boton.dataset.panel);
             }
         });
     });
 
-    document.querySelectorAll(".cerrar-panel").forEach(
-        boton => {
-            boton.addEventListener("click", cerrarPaneles);
+    document.querySelectorAll(".cerrar-panel").forEach(boton => {
+        boton.addEventListener("click", cerrarPaneles);
+    });
+
+    // Guardar qué panel estaba abierto al enviar un formulario dentro de él
+    document.addEventListener("submit", evento => {
+        const panelPadre = evento.target.closest(".panel-extra");
+        if (panelPadre && panelPadre.id) {
+            sessionStorage.setItem(
+                clavePanel,
+                JSON.stringify({ id: panelPadre.id, t: Date.now() })
+            );
+        } else {
+            sessionStorage.removeItem(clavePanel);
         }
-    );
+    });
 
     // -----------------------------
     // TIPO DE PEDIDO
@@ -73,44 +94,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     tipoPedido.addEventListener("change", actualizarTipo);
-
     actualizarTipo();
 
     // -----------------------------
     // CATÁLOGO DE PRODUCTOS
     // -----------------------------
 
-    const productos = document.querySelectorAll(
-        ".producto-fila"
-    );
+    const productos = document.querySelectorAll(".producto-fila");
+    const buscador = document.getElementById("buscar-producto");
+    const resumen = document.getElementById("resumen-productos");
+    const totalElemento = document.getElementById("total-pedido");
+    const registrar = document.getElementById("registrar-pedido");
+    const formulario = document.getElementById("form-nuevo-pedido");
 
-    const buscador = document.getElementById(
-        "buscar-producto"
-    );
-
-    const resumen = document.getElementById(
-        "resumen-productos"
-    );
-
-    const totalElemento = document.getElementById(
-        "total-pedido"
-    );
-
-    const registrar = document.getElementById(
-        "registrar-pedido"
-    );
-
-    const formulario = document.getElementById(
-        "form-nuevo-pedido"
-    );
-
-    const formatoDinero = new Intl.NumberFormat(
-        "es-MX",
-        {
-            style: "currency",
-            currency: "MXN"
-        }
-    );
+    const formatoDinero = new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: "MXN"
+    });
 
     function actualizarResumen() {
         let total = 0;
@@ -124,15 +124,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const precio = Number(producto.dataset.precio);
             const nombre = producto.dataset.nombre;
 
-            producto.classList.toggle(
-                "seleccionado",
-                cantidad > 0
-            );
+            producto.classList.toggle("seleccionado", cantidad > 0);
 
             if (cantidad <= 0) return;
 
             cantidadProductos += cantidad;
-
             const subtotal = cantidad * precio;
             total += subtotal;
 
@@ -140,13 +136,10 @@ document.addEventListener("DOMContentLoaded", () => {
             fila.className = "resumen-item";
 
             const descripcion = document.createElement("span");
-            descripcion.textContent =
-                `${cantidad} × ${nombre}`;
+            descripcion.textContent = `${cantidad} × ${nombre}`;
 
             const importe = document.createElement("strong");
-            importe.textContent = formatoDinero.format(
-                subtotal
-            );
+            importe.textContent = formatoDinero.format(subtotal);
 
             fila.append(descripcion, importe);
             resumen.appendChild(fila);
@@ -155,36 +148,27 @@ document.addEventListener("DOMContentLoaded", () => {
         if (cantidadProductos === 0) {
             const mensaje = document.createElement("p");
             mensaje.className = "resumen-vacio";
-            mensaje.textContent =
-                "No has agregado productos.";
-
+            mensaje.textContent = "No has agregado productos.";
             resumen.appendChild(mensaje);
         }
 
-        totalElemento.textContent = formatoDinero.format(
-            total
-        );
-
+        totalElemento.textContent = formatoDinero.format(total);
         registrar.disabled = cantidadProductos === 0;
     }
 
     productos.forEach(producto => {
         const cantidad = producto.querySelector(".cantidad");
-
         const sumar = producto.querySelector(".btn-sumar");
         const restar = producto.querySelector(".btn-restar");
 
         sumar.addEventListener("click", () => {
             cantidad.value = Number(cantidad.value) + 1;
-
             actualizarResumen();
         });
 
         restar.addEventListener("click", () => {
             const actual = Number(cantidad.value);
-
             cantidad.value = Math.max(0, actual - 1);
-
             actualizarResumen();
         });
     });
@@ -262,25 +246,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // -----------------------------
 
     formulario.addEventListener("submit", evento => {
-        const hayProductos = Array.from(productos).some(
-            producto => {
-                const cantidad = producto.querySelector(
-                    ".cantidad"
-                );
-
-                return Number(cantidad.value) > 0;
-            }
-        );
+        const hayProductos = Array.from(productos).some(producto => {
+            const cantidad = producto.querySelector(".cantidad");
+            return Number(cantidad.value) > 0;
+        });
 
         if (!hayProductos) {
             evento.preventDefault();
             return;
         }
 
-        if (
-            tipoPedido.value === "mesa" &&
-            !mesaPedido.value
-        ) {
+        if (tipoPedido.value === "mesa" && !mesaPedido.value) {
             evento.preventDefault();
             mesaPedido.reportValidity();
         }

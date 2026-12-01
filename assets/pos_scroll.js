@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const datos = JSON.parse(guardado);
             // Solo restaurar si acaba de recargar (menos de 5 segundos)
-            if (Date.now() - datos.t < 5000) {
+            if (Date.now() - datos.t < 30000) {
                 window.scrollTo(0, datos.y);
             }
         } catch (_) {}
