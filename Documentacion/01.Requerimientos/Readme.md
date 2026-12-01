@@ -74,7 +74,7 @@ La propuesta inicial del proyecto contemplaba algunas funcionalidades adicionale
 
 ---
 
-**Proyecto:** MipiWeb  
+ 
 **Asignatura:** Construcción de Software  
 **Integrantes:** Eduardo Calan, David Coba y Rubén León  
 **Última actualización:** Diciembre de 2026
