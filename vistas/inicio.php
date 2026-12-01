@@ -115,6 +115,7 @@ function escapar($valor) {
 
     <!-- JavaScript -->
     <script src="../assets/inicio.js?v=3" defer></script>
+    <script src="../assets/reservas_disponibilidad.js?v=1" defer></script>
 </head>
 
 <body class="inicio-page">
@@ -246,15 +247,30 @@ function escapar($valor) {
                     <p>Los mejores momentos se comparten. Solicita tu mesa y disfruta con nosotros.</p>
                 </div>
 
-                <?php if ($estadoReserva === 'ok'): ?>
-                    <p class="reserva-exito" role="status">
-                        ¡Solicitud enviada correctamente! Tu reservación está pendiente de confirmación por el restaurante.
-                    </p>
-                <?php elseif ($estadoReserva === 'error'): ?>
-                    <p class="reserva-error" role="alert">
-                        No se pudo registrar tu reservación. Revisa tus datos e inténtalo nuevamente.
-                    </p>
-                <?php endif; ?>
+                
+<?php if ($estadoReserva === 'ok'): ?>
+    <p class="reserva-exito" role="status">
+        ¡Tu reservación ha sido confirmada!
+        <?php if (!empty($_SESSION['reserva_confirmada'])): ?>
+            Folio #<?= (int)$_SESSION['reserva_confirmada'] ?>.
+        <?php endif; ?>
+        Te esperamos.
+    </p>
+    <?php unset($_SESSION['reserva_confirmada']); ?>
+
+<?php elseif ($estadoReserva === 'ocupada'): ?>
+    <p class="reserva-error" role="alert">
+        La mesa seleccionada acaba de ocuparse.
+        Elige otra mesa u otro horario.
+    </p>
+
+<?php elseif ($estadoReserva === 'error'): ?>
+    <p class="reserva-error" role="alert">
+        No fue posible completar la reservación.
+        Revisa tus datos e inténtalo nuevamente.
+    </p>
+<?php endif; ?>
+
 
                 <form class="form-reservacion revelar" id="form-reservacion"
                       action="../controladores/ReservacionController.php" method="POST">
@@ -296,11 +312,41 @@ function escapar($valor) {
                         </select>
                     </div>
 
-                    <button type="submit" class="boton-reservar">Solicitar reservación</button>
+<!-- SELECCIÓN DE MESAS DISPONIBLES -->
+<div class="selector-mesas">
+    <h3>Elige tu mesa</h3>
+
+    <p id="mensaje-mesas" role="status" aria-live="polite">
+        Selecciona una fecha, hora y número de personas
+        para consultar la disponibilidad.
+    </p>
+
+    <div
+        id="mesas-disponibles"
+        class="mesas-disponibles"
+        aria-label="Mesas disponibles">
+    </div>
+
+    <input
+        type="hidden"
+        name="id_mesa"
+        id="id_mesa"
+        required>
+</div>
+
+
+                    <button
+    type="submit"
+    class="boton-reservar"
+    id="confirmar-reserva"
+    disabled>
+    Confirmar reservación
+</button>
 
                     <p class="reservas-nota">
-                        Las reservaciones están sujetas a disponibilidad y confirmación del restaurante.
-                    </p>
+    Cada reservación contempla un periodo de 2 horas.
+    La disponibilidad se verifica nuevamente al confirmar.
+</p>
                 </form>
             </div>
         </section>

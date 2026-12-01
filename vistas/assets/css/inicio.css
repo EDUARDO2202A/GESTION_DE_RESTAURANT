@@ -649,3 +649,89 @@ body.inicio-page {
     display: none !important;
 }
 
+/* ===== SELECCIÓN DE MESAS ===== */
+
+.selector-mesas {
+    margin: 25px 0;
+}
+
+.selector-mesas h3 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    color: var(--texto);
+}
+
+#mensaje-mesas {
+    color: var(--texto-suave);
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.mesas-disponibles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.mesa-opcion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 115px;
+    padding: 18px;
+
+    background: #FFFCF8;
+    border: 2px solid #E5DDD6;
+    border-radius: 16px;
+
+    color: var(--texto);
+    cursor: pointer;
+    font-family: inherit;
+
+    transition:
+        border-color .2s,
+        background .2s,
+        transform .2s;
+}
+
+.mesa-opcion:hover {
+    border-color: var(--frambuesa);
+    transform: translateY(-2px);
+}
+
+.mesa-opcion span {
+    font-size: .85rem;
+    color: var(--texto-suave);
+}
+
+.mesa-opcion.seleccionada {
+    border-color: var(--frambuesa);
+    background: #FFF0F3;
+}
+
+.mesa-opcion:focus-visible {
+    outline: 3px solid var(--frambuesa);
+    outline-offset: 3px;
+}
+
+#confirmar-reserva:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 480px) {
+    .mesas-disponibles {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mesa-opcion {
+        transition: none;
+    }
+}
+

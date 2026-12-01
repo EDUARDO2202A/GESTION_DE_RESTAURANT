@@ -207,4 +207,153 @@ class ReservacionModel {
             throw $e;
         }
     }
+
+    // Obtener mesas disponibles para un horario de 2 horas
+    public function mesasDisponibles(
+        string $fechaHora,
+        int $personas
+    ): array {
+
+        $zona = new DateTimeZone('America/Merida');
+        $inicio = new DateTimeImmutable($fechaHora, $zona);
+
+        $fin = $inicio->modify('+2 hours')
+                      ->format('Y-m-d H:i:s');
+
+        $sql = "SELECT m.id_mesa, m.numero, m.capacidad
+                FROM mesas m
+                WHERE m.capacidad >= :personas
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM reservaciones r
+                      WHERE r.id_mesa = m.id_mesa
+                        AND r.estado = 'confirmada'
+                        AND r.fecha_hora < CAST(:fin AS timestamp)
+                        AND r.fecha_hora + INTERVAL '2 hours'
+                            > CAST(:inicio AS timestamp)
+                  )
+                ORDER BY m.capacidad ASC, m.numero ASC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':personas' => $personas,
+            ':inicio' => $fechaHora,
+            ':fin' => $fin
+        ]);
+
+        return $stmt->fetchAll();
+    }
+
+    // Registrar directamente una reservación confirmada
+    public function crearConfirmada(
+        string $nombre,
+        string $telefono,
+        string $fechaHora,
+        int $personas,
+        int $idMesa
+    ): int {
+
+        $zona = new DateTimeZone('America/Merida');
+        $inicio = new DateTimeImmutable($fechaHora, $zona);
+
+        if (
+            $inicio <= new DateTimeImmutable('now', $zona) ||
+            $personas < 1 ||
+            $personas > 12 ||
+            $idMesa <= 0
+        ) {
+            throw new RuntimeException('datos');
+        }
+
+        $fin = $inicio->modify('+2 hours')
+                      ->format('Y-m-d H:i:s');
+
+        $this->pdo->beginTransaction();
+
+        try {
+            // Bloquear esta mesa mientras se confirma.
+            $stmtMesa = $this->pdo->prepare(
+                "SELECT id_mesa, capacidad
+                 FROM mesas
+                 WHERE id_mesa = :mesa
+                 FOR UPDATE"
+            );
+
+            $stmtMesa->execute([':mesa' => $idMesa]);
+            $mesa = $stmtMesa->fetch();
+
+            if (
+                !$mesa ||
+                (int)$mesa['capacidad'] < $personas
+            ) {
+                throw new RuntimeException('ocupada');
+            }
+
+            // Comprobar disponibilidad nuevamente.
+            $stmtConflicto = $this->pdo->prepare(
+                "SELECT COUNT(*)
+                 FROM reservaciones
+                 WHERE id_mesa = :mesa
+                   AND estado = 'confirmada'
+                   AND fecha_hora < CAST(:fin AS timestamp)
+                   AND fecha_hora + INTERVAL '2 hours'
+                       > CAST(:inicio AS timestamp)"
+            );
+
+            $stmtConflicto->execute([
+                ':mesa' => $idMesa,
+                ':inicio' => $fechaHora,
+                ':fin' => $fin
+            ]);
+
+            if ((int)$stmtConflicto->fetchColumn() > 0) {
+                throw new RuntimeException('ocupada');
+            }
+
+            // Guardar como confirmada, no pendiente.
+            $stmt = $this->pdo->prepare(
+                "INSERT INTO reservaciones
+                 (
+                    id_mesa,
+                    nombre_contacto,
+                    telefono,
+                    fecha_hora,
+                    num_personas,
+                    estado
+                 )
+                 VALUES
+                 (
+                    :mesa,
+                    :nombre,
+                    :telefono,
+                    :fecha,
+                    :personas,
+                    'confirmada'
+                 )
+                 RETURNING id_reservacion"
+            );
+
+            $stmt->execute([
+                ':mesa' => $idMesa,
+                ':nombre' => $nombre,
+                ':telefono' => $telefono,
+                ':fecha' => $fechaHora,
+                ':personas' => $personas
+            ]);
+
+            $id = (int)$stmt->fetchColumn();
+
+            $this->pdo->commit();
+
+            return $id;
+
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
 }

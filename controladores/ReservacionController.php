@@ -1,16 +1,21 @@
-<?php
 
+<?php
 session_start();
 
 require_once __DIR__ . '/../modelos/ReservacionModel.php';
 
-// Solo permitir solicitudes POST
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../vistas/inicio.php#reservar');
+function regresarReserva(string $estado): void {
+    header(
+        'Location: ../vistas/inicio.php?reserva=' .
+        urlencode($estado) . '#reservar'
+    );
     exit;
 }
 
-// Verificar el token de seguridad del formulario
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    regresarReserva('error');
+}
+
 $token = $_POST['csrf'] ?? '';
 
 if (
@@ -18,13 +23,11 @@ if (
     empty($_SESSION['csrf_reserva']) ||
     !hash_equals($_SESSION['csrf_reserva'], $token)
 ) {
-    header('Location: ../vistas/inicio.php?reserva=error#reservar');
-    exit;
+    regresarReserva('error');
 }
 
-// Recibir datos del formulario
-$nombre = trim($_POST['nombre_contacto'] ?? '');
-$telefono = trim($_POST['telefono'] ?? '');
+$nombre = $_POST['nombre_contacto'] ?? '';
+$telefono = $_POST['telefono'] ?? '';
 $fecha = $_POST['fecha'] ?? '';
 $hora = $_POST['hora'] ?? '';
 
@@ -33,20 +36,36 @@ $personas = filter_var(
     FILTER_VALIDATE_INT
 );
 
-// Validar los datos
+$idMesa = filter_var(
+    $_POST['id_mesa'] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if (
+    !is_string($nombre) ||
+    !is_string($telefono) ||
+    !is_string($fecha) ||
+    !is_string($hora)
+) {
+    regresarReserva('error');
+}
+
+$nombre = trim($nombre);
+$telefono = trim($telefono);
+
 if (
     $nombre === '' ||
     mb_strlen($nombre) > 120 ||
     !preg_match('/^[0-9]{10}$/', $telefono) ||
     $personas === false ||
     $personas < 1 ||
-    $personas > 12
+    $personas > 12 ||
+    $idMesa === false ||
+    $idMesa <= 0
 ) {
-    header('Location: ../vistas/inicio.php?reserva=error#reservar');
-    exit;
+    regresarReserva('error');
 }
 
-// Validar fecha y hora
 $zona = new DateTimeZone('America/Merida');
 
 $fechaHora = DateTimeImmutable::createFromFormat(
@@ -60,32 +79,37 @@ if (
     $fechaHora->format('Y-m-d H:i') !== $fecha . ' ' . $hora ||
     $fechaHora <= new DateTimeImmutable('now', $zona)
 ) {
-    header('Location: ../vistas/inicio.php?reserva=error#reservar');
-    exit;
+    regresarReserva('error');
 }
 
-// Guardar reservación mediante el modelo
 try {
-
     $modelo = new ReservacionModel();
 
-    $guardado = $modelo->crear(
+    $idReservacion = $modelo->crearConfirmada(
         $nombre,
         $telefono,
         $fechaHora->format('Y-m-d H:i:s'),
-        $personas
+        $personas,
+        $idMesa
     );
 
-    if ($guardado) {
+    if ($idReservacion > 0) {
+        $_SESSION['reserva_confirmada'] = $idReservacion;
+
         unset($_SESSION['csrf_reserva']);
 
-        header('Location: ../vistas/inicio.php?reserva=ok#reservar');
-        exit;
+        regresarReserva('ok');
     }
 
+} catch (RuntimeException $e) {
+    if ($e->getMessage() === 'ocupada') {
+        regresarReserva('ocupada');
+    }
+
+    error_log('Reservación: ' . $e->getMessage());
+
 } catch (Throwable $e) {
-    error_log('Error al guardar reservación: ' . $e->getMessage());
+    error_log('Error al confirmar: ' . $e->getMessage());
 }
 
-header('Location: ../vistas/inicio.php?reserva=error#reservar');
-exit;
+regresarReserva('error');
