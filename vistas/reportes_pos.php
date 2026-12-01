@@ -18,6 +18,7 @@ $porProducto = $modelo->ventasPorProducto($fechaInicio, $fechaFin);
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script src="../assets/pos_scroll.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MipiWeb POS - Reportes de Ventas</title>

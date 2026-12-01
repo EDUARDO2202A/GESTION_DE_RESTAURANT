@@ -26,7 +26,8 @@ class PedidoModel {
 
     // --- PRODUCTOS DISPONIBLES ---
     public function listarProductosDisponibles(): array {
-        $sql = "SELECT p.id_producto, p.nombre, p.precio, c.nombre AS categoria
+        $sql = "SELECT p.id_producto, p.id_categoria, p.nombre, p.precio,
+                    c.nombre AS categoria, COALESCE(c.tipo, 'comidas') AS tipo_categoria
                 FROM productos p
                 INNER JOIN categorias c ON p.id_categoria = c.id_categoria
                 WHERE p.disponible = true
@@ -74,8 +75,8 @@ class PedidoModel {
             }
 
             $sqlPedido = "INSERT INTO pedidos (tipo, id_mesa, id_usuario, estado, notas, total)
-                          VALUES (:tipo, :id_mesa, :id_usuario, 'recibido', :notas, :total)
-                          RETURNING id_pedido";
+                        VALUES (:tipo, :id_mesa, :id_usuario, 'recibido', :notas, :total)
+                        RETURNING id_pedido";
             $stmtPedido = $this->pdo->prepare($sqlPedido);
             $stmtPedido->execute([
                 ':tipo'       => $tipo,
@@ -87,7 +88,7 @@ class PedidoModel {
             $idPedido = (int)$stmtPedido->fetchColumn();
 
             $sqlDet = "INSERT INTO detalle_pedido (id_pedido, id_producto, cantidad, precio_unitario, observaciones)
-                       VALUES (:id_pedido, :id_producto, :cantidad, :precio_unitario, :observaciones)";
+                    VALUES (:id_pedido, :id_producto, :cantidad, :precio_unitario, :observaciones)";
             $stmtDet = $this->pdo->prepare($sqlDet);
 
             foreach ($detallesValidos as $d) {

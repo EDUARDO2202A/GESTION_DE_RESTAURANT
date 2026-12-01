@@ -190,29 +190,72 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // -----------------------------
-    // BUSCAR PRODUCTOS
+    // BUSCAR Y FILTRAR PRODUCTOS
     // -----------------------------
 
-    buscador.addEventListener("input", () => {
-        const texto = buscador.value
-            .toLocaleLowerCase("es")
-            .trim();
+    const filtroTipoPos = document.getElementById("filtro-tipo-pos");
+    const filtroCatPos = document.getElementById("filtro-categoria-pos");
+    const opcionesCatPos = filtroCatPos ? Array.from(filtroCatPos.options) : [];
+
+    function actualizarCategoriasPos() {
+        if (!filtroTipoPos || !filtroCatPos) return;
+
+        const tipoSel = filtroTipoPos.value;
+
+        filtroCatPos.hidden = (tipoSel === "postres");
+        if (tipoSel === "postres") {
+            filtroCatPos.value = "todas";
+            return;
+        }
+
+        opcionesCatPos.forEach(op => {
+            if (op.value === "todas") {
+                op.hidden = false;
+                op.disabled = false;
+                return;
+            }
+            const coincide = tipoSel === "todos" || op.dataset.tipo === tipoSel;
+            op.hidden = !coincide;
+            op.disabled = !coincide;
+        });
+
+        const actual = filtroCatPos.options[filtroCatPos.selectedIndex];
+        if (actual && actual.disabled) {
+            filtroCatPos.value = "todas";
+        }
+    }
+
+    function filtrarCatalogo() {
+        const texto = buscador.value.toLocaleLowerCase("es").trim();
+        const tipoSel = filtroTipoPos ? filtroTipoPos.value : "todos";
+        const catSel = filtroCatPos ? filtroCatPos.value : "todas";
 
         productos.forEach(producto => {
-            const nombre = (
-                producto.dataset.nombre || ""
-            ).toLocaleLowerCase("es");
+            const nombre = (producto.dataset.nombre || "").toLocaleLowerCase("es");
+            const categoria = (producto.dataset.categoria || "").toLocaleLowerCase("es");
+            const tipoProd = producto.dataset.tipo || "";
+            const idCatProd = producto.dataset.idCategoria || "";
 
-            const categoria = (
-                producto.dataset.categoria || ""
-            ).toLocaleLowerCase("es");
+            const coincideTexto = texto === "" || nombre.includes(texto) || categoria.includes(texto);
+            const coincideTipo = tipoSel === "todos" || tipoProd === tipoSel;
+            const coincideCat = catSel === "todas" || idCatProd === catSel;
 
-            producto.hidden = !(
-                nombre.includes(texto) ||
-                categoria.includes(texto)
-            );
+            producto.hidden = !(coincideTexto && coincideTipo && coincideCat);
         });
-    });
+    }
+
+    buscador.addEventListener("input", filtrarCatalogo);
+
+    if (filtroTipoPos) {
+        filtroTipoPos.addEventListener("change", () => {
+            actualizarCategoriasPos();
+            filtrarCatalogo();
+        });
+    }
+
+    if (filtroCatPos) {
+        filtroCatPos.addEventListener("change", filtrarCatalogo);
+    }
 
     // -----------------------------
     // VALIDAR ANTES DE REGISTRAR

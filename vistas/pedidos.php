@@ -16,6 +16,15 @@ $pedidos   = $modelo->listarPedidosActivos();
 $idsPedidos        = array_column($pedidos, 'id_pedido');
 $detallesPorPedido = $modelo->obtenerDetallesPorPedidos($idsPedidos);
 
+$categoriasFiltro = [];
+foreach ($productos as $prod) {
+    $categoriasFiltro[(int)$prod['id_categoria']] = [
+        'nombre' => $prod['categoria'],
+        'tipo'   => $prod['tipo_categoria'],
+    ];
+}
+uasort($categoriasFiltro, fn($a, $b) => strcmp($a['nombre'], $b['nombre']));
+
 $oks = [
     'mesa_creada'   => 'Mesa agregada correctamente.',
     'mesa_estado'   => 'Estado de la mesa actualizado.',
@@ -49,6 +58,7 @@ function escaparPedido($valor): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MipiWeb POS - Pedidos y Mesas</title>
     <link rel="stylesheet" href="assets/css/pedidos.css">
+    <script src="../assets/pos_scroll.js" defer></script>
     <script src="../assets/pedidos_pos.js" defer></script>
 </head>
 <body>
@@ -264,6 +274,25 @@ function escaparPedido($valor): string {
         <div class="area-venta">
             <section class="catalogo">
                 <h3>Productos</h3>
+
+                <div class="filtros-catalogo">
+                    <select id="filtro-tipo-pos" aria-label="Filtrar por tipo">
+                        <option value="todos">Todos los tipos</option>
+                        <option value="comidas">Comidas</option>
+                        <option value="bebidas">Bebidas</option>
+                        <option value="postres">Postres</option>
+                    </select>
+
+                    <select id="filtro-categoria-pos" aria-label="Filtrar por categoría">
+                        <option value="todas" data-tipo="todos">Todas las categorías</option>
+                        <?php foreach ($categoriasFiltro as $idCat => $cat): ?>
+                            <option value="<?= (int)$idCat ?>" data-tipo="<?= escaparPedido($cat['tipo']) ?>">
+                                <?= escaparPedido($cat['nombre']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
                 <input type="search" id="buscar-producto" placeholder="Buscar producto..." aria-label="Buscar producto">
 
                 <div class="lista-productos">
@@ -272,9 +301,11 @@ function escaparPedido($valor): string {
                     <?php else: ?>
                         <?php foreach ($productos as $producto): ?>
                             <article class="producto-fila"
-                                     data-nombre="<?= escaparPedido($producto['nombre']) ?>"
-                                     data-categoria="<?= escaparPedido($producto['categoria']) ?>"
-                                     data-precio="<?= escaparPedido($producto['precio']) ?>">
+                                    data-nombre="<?= escaparPedido($producto['nombre']) ?>"
+                                    data-categoria="<?= escaparPedido($producto['categoria']) ?>"
+                                    data-id-categoria="<?= (int)$producto['id_categoria'] ?>"
+                                    data-tipo="<?= escaparPedido($producto['tipo_categoria']) ?>"
+                                    data-precio="<?= escaparPedido($producto['precio']) ?>">
                                 <div class="producto-info">
                                     <strong><?= escaparPedido($producto['nombre']) ?></strong>
                                     <small><?= escaparPedido($producto['categoria']) ?> · $<?= number_format((float)$producto['precio'], 2) ?></small>
@@ -283,12 +314,12 @@ function escaparPedido($valor): string {
                                 <div class="cantidad-control">
                                     <button type="button" class="btn-restar" aria-label="Restar <?= escaparPedido($producto['nombre']) ?>">−</button>
                                     <input type="number" class="cantidad" name="cantidad[<?= (int)$producto['id_producto'] ?>]"
-                                           value="0" min="0" readonly aria-label="Cantidad de <?= escaparPedido($producto['nombre']) ?>">
+                                        value="0" min="0" readonly aria-label="Cantidad de <?= escaparPedido($producto['nombre']) ?>">
                                     <button type="button" class="btn-sumar" aria-label="Sumar <?= escaparPedido($producto['nombre']) ?>">+</button>
                                 </div>
 
                                 <input type="text" class="observacion" name="observaciones[<?= (int)$producto['id_producto'] ?>]"
-                                       placeholder="Observaciones (opcional)">
+                                    placeholder="Observaciones (opcional)">
                             </article>
                         <?php endforeach; ?>
                     <?php endif; ?>

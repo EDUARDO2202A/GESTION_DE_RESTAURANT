@@ -37,6 +37,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script src="../assets/pos_scroll.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MipiWeb POS - Gestión del Menú</title>
@@ -104,7 +105,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                         <td>
                             <a href="menu_pos.php?editar_cat=<?= (int)$c['id_categoria'] ?>">Editar</a>
                             <form action="../controladores/MenuController.php" method="POST" class="form-inline"
-                                  onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                onsubmit="return confirm('¿Eliminar esta categoría?');">
                                 <input type="hidden" name="accion" value="eliminar_categoria">
                                 <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
                                 <input type="hidden" name="id_categoria" value="<?= (int)$c['id_categoria'] ?>">
@@ -118,7 +119,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
     </div>
 
     <!-- SECCIÓN PRODUCTOS -->
-    <div class="box">
+    <div class="box" id="form-producto">
         <h3><?= $editProd ? 'Editar producto' : 'Nuevo producto' ?></h3>
         <form action="../controladores/MenuController.php" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="accion" value="<?= $editProd ? 'editar_producto' : 'crear_producto' ?>">
@@ -181,7 +182,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                         <td>$<?= number_format((float)$p['precio'], 2) ?></td>
                         <td class="<?= $disp ? 'on' : 'off' ?>"><?= $disp ? 'Disponible' : 'Agotado' ?></td>
                         <td>
-                            <a href="menu_pos.php?editar_prod=<?= (int)$p['id_producto'] ?>">Editar</a>
+                            <a href="menu_pos.php?editar_prod=<?= (int)$p['id_producto'] ?>#form-producto">Editar</a>
                             <form action="../controladores/MenuController.php" method="POST" class="form-inline">
                                 <input type="hidden" name="accion" value="toggle_producto">
                                 <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
@@ -189,7 +190,7 @@ $msgError = $errores[$_GET['error'] ?? ''] ?? '';
                                 <button type="submit"><?= $disp ? 'Pausar' : 'Activar' ?></button>
                             </form>
                             <form action="../controladores/MenuController.php" method="POST" class="form-inline"
-                                  onsubmit="return confirm('¿Eliminar este producto?');">
+                                onsubmit="return confirm('¿Eliminar este producto?');">
                                 <input type="hidden" name="accion" value="eliminar_producto">
                                 <input type="hidden" name="csrf_menu" value="<?= htmlspecialchars($_SESSION['csrf_menu']) ?>">
                                 <input type="hidden" name="id_producto" value="<?= (int)$p['id_producto'] ?>">

@@ -63,6 +63,7 @@ function escaparUsuario($valor): string {
 <html lang="es">
 
 <head>
+    <script src="../assets/pos_scroll.js" defer></script>
     <meta charset="UTF-8">
 
     <meta
