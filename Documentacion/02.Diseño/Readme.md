@@ -444,17 +444,6 @@ Los detalles de instalación y configuración se documentan en el apartado **04.
 
 ---
 
-## 14. Conclusión
-
-El diseño de MipiWeb está organizado mediante una arquitectura basada en MVC y una base de datos relacional centralizada.
-
-La separación entre módulos públicos, administrativos y de persistencia permite mantener el sistema organizado y facilitar futuras modificaciones.
-
-Los diagramas presentados describen los principales actores, componentes, relaciones y procesos de la aplicación.
-
-Este diseño constituye la base técnica para la implementación y el mantenimiento del proyecto.
-
----
 
  
 **Asignatura:** Base de Datos  
