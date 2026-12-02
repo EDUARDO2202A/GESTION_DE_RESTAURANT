@@ -158,7 +158,7 @@ Se identificaron cuatro actores principales:
 
 ```mermaid
 flowchart LR
-    C["👤 Cliente"]
+    C[" Cliente"]
 
     C --> UC1["Consultar información del restaurante"]
     C --> UC2["Explorar menú"]
@@ -166,7 +166,7 @@ flowchart LR
     C --> UC4["Realizar pedido a domicilio"]
     C --> UC5["Consultar mesas disponibles"]
     C --> UC6["Confirmar reservación"]
-    C --> UC7["Consultar galería fotográfica"]
+    
 ```
 
 ### 4.2 Casos de uso del personal
