@@ -120,3 +120,14 @@ Inicio → Preparar INSERT → Descripción vacía
 La complejidad ciclomática es 2 según el
 modelo de flujo seleccionado, que representa
 la expresión ternaria como una bifurcación.
+### Evidencia CP-01
+
+![Producto con descripción](CP-01.png)
+
+### Evidencia CP-02
+
+![Producto sin descripción](CP-02.png)
+
+### Muestra en base de datos
+
+![Consola de supabase](BDCP.png)
