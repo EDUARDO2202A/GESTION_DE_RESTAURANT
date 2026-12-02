@@ -69,7 +69,7 @@ function escapar($valor) {
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
     <link rel="stylesheet" href="assets/css/inicio.css?v=4">
-    <link rel="stylesheet" href="assets/css/navidad.css?v=3">
+    <link rel="stylesheet" href="assets/css/navidad.css?v=5">
 
 
     <style>
@@ -114,7 +114,7 @@ function escapar($valor) {
         }
     </style>
 
-    <script src="../assets/inicio.js?v=4" defer></script>
+    <script src="../assets/inicio.js?v=5" defer></script>
     <script src="../assets/reservas_disponibilidad.js?v=1" defer></script>
 </head>
 
