@@ -263,7 +263,7 @@ erDiagram
 
 **Nota:** este diagrama representa relaciones lógicas identificadas mediante los campos de las tablas. Las restricciones `FOREIGN KEY` implementadas físicamente deben verificarse en PostgreSQL.
 
-Las tablas `restaurante` y `galeria_historia` forman parte del contenido público y no poseen una relación directa explícita entre sus identificadores dentro del esquema documentado.
+
 
 ---
 
@@ -322,7 +322,7 @@ El uso de tipos adecuados contribuye a mantener la integridad y organización de
 
 ## 9. Principios de Normalización
 
-El diseño de MipiWeb utiliza principios de normalización relacional para reducir la duplicación de información.
+El diseño de RINCÓN DEL SABOR utiliza principios de normalización relacional para reducir la duplicación de información.
 
 ### Primera Forma Normal (1FN)
 
