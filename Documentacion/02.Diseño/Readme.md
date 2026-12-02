@@ -154,7 +154,7 @@ Se identificaron cuatro actores principales:
 - **Cliente:** consulta el menú, realiza pedidos y reserva mesas.
 - **Mesero:** administra pedidos y mesas según sus permisos.
 - **Cajero:** registra cobros y administra turnos de caja.
-- **Administrador:** gestiona productos, usuarios, fotografías y reportes.
+- **Administrador:** gestiona productos, usuarios, fotografías, reportes, acceso total a pedidos, cobros, turnos y reservaciones.
 
 ### 4.1 Casos de uso del cliente
 
@@ -183,6 +183,10 @@ flowchart LR
     CJ --> R["Consultar reservaciones"]
 
     A["Administrador"] --> U["Gestionar usuarios"]
+    A --> ME["Administrar menú"]
+    A --> GA["Gestionar galería"]
+    A --> RE["Consultar reportes"]
+    A --> U["Gestionar usuarios"]
     A --> ME["Administrar menú"]
     A --> GA["Gestionar galería"]
     A --> RE["Consultar reportes"]
