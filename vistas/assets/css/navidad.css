@@ -98,15 +98,15 @@
     position: relative;
 }
 
-/* Gorro anclado arriba de la R sin taparla */
+/* Gorro sentado sobre la esquina de la R */
 .inicio-page .hero h1 .hero-titulo-primera::before {
     content: "";
     position: absolute;
     width: 1.15em;
     height: 0.98em;
-    top: -.56em;
-    left: -.38em;
-    transform: rotate(-8deg);
+    top: -.32em;
+    left: -.12em;
+    transform: rotate(-2deg);
     background: url('../img/Navidad/gorro-referencia.png') center / contain no-repeat;
     pointer-events: none;
     z-index: 3;
@@ -211,8 +211,9 @@
     .inicio-page .hero h1 .hero-titulo-primera::before {
         width: 1.02em;
         height: 0.88em;
-        top: -.50em;
-        left: -.30em;
+        top: -.40em;
+        left: -.26em;
+        transform: rotate(-12deg);
     }
     .inicio-page .hero-descripcion {
         margin-top: 6px;
@@ -224,7 +225,11 @@
 
 @media (max-width: 430px) {
     .inicio-page .hero h1 { font-size: clamp(2.25rem, 10.3vw, 3.2rem); }
-    .inicio-page .hero h1 .hero-titulo-primera::before { left: -.24em; }
+    .inicio-page .hero h1 .hero-titulo-primera::before {
+        top: -.40em;
+        left: -.24em;
+        transform: rotate(-12deg);
+    }
     .inicio-page .hero::after { height: 100px; background-size: auto 100px, auto 100px; }
     .inicio-page .hero::before { opacity: .42; background-size: auto 65px, auto 65px; height: 65px; }
 }
@@ -385,4 +390,10 @@ body:has(.panel-carrito)::after {
     body:has(.panel-carrito)::after {
         animation: none;
     }
+}
+
+.inicio-page .hero h1 .hero-titulo-primera::before {
+    top: -.22em;
+    left: -.46em;
+    transform: rotate(0deg);
 }
