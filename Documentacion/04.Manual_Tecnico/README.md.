@@ -1,9 +1,9 @@
 
-#  Manual Técnico de Instalación y Puesta en Producción
+# 🛠️ Manual Técnico de Instalación y Puesta en Producción
 
-## Sistema de Gestión para Restaurantes
+## MipiWeb | Sistema de Gestión para Restaurantes
 
-
+**Proyecto:** MipiWeb  
 **Asignatura:** Construcción de Software  
 **Integrantes:** Eduardo Calan, David Coba y Rubén León  
 **Versión:** 1.0  
@@ -48,7 +48,7 @@ Este manual contempla dos entornos:
 
 ## 3. Arquitectura de despliegue
 
-Rincon del sabor sigue una organización basada en Modelo-Vista-Controlador (MVC).
+MipiWeb sigue una organización basada en Modelo-Vista-Controlador (MVC).
 
 La arquitectura de producción separa el servidor de aplicación de la base de datos.
 
@@ -647,5 +647,6 @@ Este manual proporciona una referencia técnica para instalar, ejecutar, despleg
 - [Documentación de Git](https://git-scm.com/doc)
 
 ---
- 
+
+**MipiWeb — Manual Técnico de Instalación y Puesta en Producción**  
 **Construcción de Software | Diciembre de 2026**
