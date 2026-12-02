@@ -183,20 +183,20 @@ flowchart LR
     A --> SG3
 
     subgraph SG1["Pedidos y Mesas"]
-        P["Gestionar pedidos y mesas"]
+        P["Gestionar<br/>pedidos y mesas"]
     end
 
     subgraph SG2["Caja y Reservaciones"]
         C["Registrar cobros"]
-        T["Administrar turnos de caja"]
-        R["Consultar reservaciones"]
+        T["Administrar<br/>turnos de caja"]
+        R["Consultar<br/>reservaciones"]
     end
 
     subgraph SG3["Administración del Sistema"]
-        U["Gestionar usuarios"]
-        ME["Administrar menú"]
-        GA["Gestionar galería"]
-        RE["Consultar reportes"]
+        U["Gestionar<br/>usuarios"]
+        ME["Administrar<br/>menú"]
+        GA["Gestionar<br/>galería"]
+        RE["Consultar<br/>reportes"]
     end
 ```
 
