@@ -1,7 +1,5 @@
 # Desarrollo de Aplicaciones Web — MipiWeb (Rincón del Sabor)
 
-Resumen de cómo el sistema cumple los lineamientos de la materia **Desarrollo de Aplicaciones Web**.
-
 ---
 
 ## 1. FrontEnd (HTML5, CSS3 y JavaScript)
