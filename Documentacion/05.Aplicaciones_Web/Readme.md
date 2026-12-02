@@ -1,77 +1,73 @@
 # Desarrollo de Aplicaciones Web — MipiWeb (Rincón del Sabor)
 
+Resumen de cómo el sistema cumple los lineamientos de la materia **Desarrollo de Aplicaciones Web**.
 
 ---
 
-## 1. Arquitectura FrontEnd (HTML5, CSS3 y JavaScript)
+## 1. FrontEnd (HTML5, CSS3 y JavaScript)
 
-### 1.1 Estructura HTML5 semántica
-Todas las interfaces públicas y del punto de venta (`vistas/*.php`) están construidas con etiquetas semánticas de HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`, `<details>`), correcto anidamiento, atributos de validación nativa (`required`, `min`, `max`, `pattern`, `maxlength`) y accesibilidad (`aria-label`, `aria-expanded`, `role="status"`, `role="alert"`).
+### 1.1 HTML5 semántico
+Todas las pantallas (`vistas/*.php`) están armadas con etiquetas semánticas de HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`), validaciones nativas en formularios (`required`, `min`, `max`, `pattern`) y atributos de accesibilidad (`aria-label`, `role="status"`).
 
-### 1.2 Hojas de estilo CSS3 externas y uniformes
-La apariencia visual se mantiene uniforme mediante archivos CSS3 externos vinculados en el `<head>` de cada vista, organizados en `vistas/assets/css/`:
+### 1.2 CSS3 externo y uniforme
+El diseño de toda la página vive en hojas de estilo externas dentro de `vistas/assets/css/`, usando variables compartidas para mantener los mismos colores y tipografías (`Outfit` y `DM Sans`):
 
-- **Variables globales compartidas:** `variables-publicas.css` y `variables-pos.css` (paleta de colores, tipografías `Outfit` y `DM Sans`).
+- **Base compartida:** `variables-publicas.css` y `variables-pos.css`.
 - **Sitio público:** `inicio.css`, `navidad.css`, `pedido_domicilio.css`.
-- **Punto de venta (POS):** `estilos.css`, `panel.css`, `pedidos.css`, `menu_pos.css`, `usuarios_pos.css`, `caja.css`, `reservaciones_pos.css`, `reporte_ventas.css`, `galeria_pos.css`.
-- **Diseño responsivo:** Adaptación a computadora, tablet y celular mediante `@media` queries y carrusel horizontal deslizable en el catálogo.
+- **Punto de venta:** `estilos.css`, `panel.css`, `pedidos.css`, `menu_pos.css`, `usuarios_pos.css`, `caja.css`, `ticket.css`, `reservaciones_pos.css`, `reporte_ventas.css`, `galeria_pos.css`.
+- **Responsivo:** Adaptado a celular, tablet y computadora con `@media` queries y carrusel horizontal deslizable en el menú.
 
-### 1.3 Interactividad del lado del cliente (JavaScript)
-En la carpeta assets/ separamos el JavaScript por vista para hacer la página rápida y sin recargas innecesarias:
+### 1.3 JavaScript (interactividad sin recargar)
+En `assets/` separamos el JavaScript por módulo para que la página responda al instante:
 
-#### Del lado del cliente (página pública)
-- **`inicio.js`**: Controla la navegación móvil, las animaciones al hacer scroll, la validación de fechas futuras en reservaciones y el filtro doble enlazado (*Tipo → Categoría*).
-- **`reservas_disponibilidad.js`**: Consulta al servidor en segundo plano (`fetch`) para mostrar en vivo qué mesas están libres según fecha, hora y personas.
-- **`pedido_domicilio.js`**: Maneja el carrito temporal en la memoria del navegador (suma, resta y calcula el total al instante) y, al confirmar, lo envía en JSON a PHP.
+**Sitio público:**
+- **`inicio.js`**: Menú móvil, animaciones al bajar, validación de fechas futuras en reservaciones y filtro doble (*Tipo → Categoría*).
+- **`reservas_disponibilidad.js`**: Consulta al servidor en segundo plano (`fetch`) para mostrar en vivo las mesas libres según fecha, hora y personas.
+- **`pedido_domicilio.js`**: Carrito temporal en la memoria del navegador (suma, resta y calcula el total al instante) que al confirmar se envía en JSON a PHP.
 
-#### Del lado del personal (Punto de Venta)
-- **`pedidos_pos.js`**: Incluye el buscador instantáneo, los filtros y el cálculo en vivo del pedido que está armando el mesero.
-- **`caja_pos.js`**: Registra los cobros en segundo plano mediante AJAX sin recargar la pantalla y muestra el enlace directo al ticket.
-- **`pos_scroll.js`**: Script reutilizable que recuerda la posición vertical de la pantalla al enviar un formulario para evitar que regrese hasta arriba.
+**Punto de venta (POS):**
+- **`pedidos_pos.js`**: Buscador instantáneo, filtros por categoría y cálculo en vivo del pedido actual.
+- **`caja_pos.js`**: Registra cobros por AJAX sin recargar la pantalla y muestra el enlace directo al ticket.
+- **`pos_scroll.js`**: Guarda la altura del scroll al enviar formularios para no regresar hasta arriba de la página.
 
 ---
 
 ## 2. BackEnd y Despliegue en la Nube
 
-- **Lenguaje de servidor:** PHP 8 bajo patrón **Modelo – Vista – Controlador (MVC)** (`modelos/`, `vistas/`, `controladores/`).
-- **Base de datos:** Base de datos relacional **PostgreSQL** alojada en **Supabase**, accedida mediante **PDO** con sentencias preparadas y transacciones (`modelos/conexion.php`).
-- **Publicación en servidor gratuito:** Desplegado en **Render** mediante `Dockerfile` (`php:8.2-apache` + `pdo_pgsql`) conectado a la rama `main` de GitHub:
-  - URL pública: `https://mipiweb-sitio-web-para-restaurant.onrender.com`
+- **BackEnd:** PHP 8 organizado en **Modelo – Vista – Controlador (MVC)** (`modelos/`, `vistas/`, `controladores/`).
+- **Base de datos:** **PostgreSQL** alojado en **Supabase**, conectado mediante **PDO** con sentencias preparadas y transacciones (`modelos/conexion.php`).
+- **Servidor en línea:** Publicado en **Render** con `Dockerfile` conectado a la rama `main`:
+  - URL: `https://mipiweb-sitio-web-para-restaurant.onrender.com`
 
 ---
 
-## 3. Cumplimiento Funcional del Sistema
+## 3. Funcionalidades del Sistema
 
-### 3.1 Roles de usuario y control de acceso
-El control de acceso se gestiona con sesiones PHP (`config/verificar_sesion.php` y `controladores/LoginController.php`):
+### 3.1 Roles de usuario (`config/verificar_sesion.php`)
+- **Cliente (público):** Explora el menú filtrado, pide a domicilio (`pedido_domicilio.php`) y reserva mesas disponibles (`inicio.php`).
+- **Mesero:** Toma pedidos en mesa o para llevar y cambia el estado de mesas y pedidos (`pedidos.php`).
+- **Cajero:** Abre y cierra turnos de caja, cobra pedidos, imprime tickets (`caja_pos.php`, `ticket.php`) y gestiona reservaciones.
+- **Administrador:** Acceso total a todos los módulos, incluyendo usuarios, menú, galería y reportes.
 
-| Rol | Alcance dentro del sistema |
-| :--- | :--- |
-| **Cliente (público)** | Consulta información del restaurante y menú filtrado (`inicio.php`), realiza pedidos a domicilio (`pedido_domicilio.php`) y solicita/confirma reservaciones de mesas libres. |
-| **Mesero** | Registra pedidos en mesa o para llevar y administra el estado de mesas y pedidos (`pedidos.php`). |
-| **Cajero** | Abre y cierra turnos de caja, registra cobros, genera tickets (`caja_pos.php`, `ticket.php`), gestiona reservaciones (`reservaciones_pos.php`) y atiende pedidos. |
-| **Administrador** | Acceso total a todos los módulos, incluyendo gestión de usuarios (`usuarios_pos.php`), menú (`menu_pos.php`), galería (`galeria_pos.php`) y reportes (`reportes_pos.php`). |
-
-### 3.2 Controles de formulario implementados (más de 5 tipos)
+### 3.2 Controles de formulario (más de 5 tipos)
+Se utilizan **11 controles distintos** en el sistema:
 - **Texto (`text`), teléfono (`tel`) y áreas de texto (`textarea`):** Para capturar datos del cliente, dirección y referencias en reservaciones y pedidos a domicilio.
-- **Fecha (`date`), hora (`time`) y listas desplegables (`<select>`):** Para elegir horario, número de personas, mesas y filtrar categorías.
-- **Búsqueda (`search`) y numéricos (`number`):** Para buscar platillos, capturar precios y contar cantidades en el punto de venta.
-- **Contraseña (`password`), subida de archivos (`file`), campos ocultos (`hidden`) y botones (`<button>`):** Para el inicio de sesión del personal, carga de fotografías del menú, tokens CSRF de seguridad y acciones del sistema.
+- **Fecha (`date`), hora (`time`) y listas desplegables (`<select>`):** Para elegir horario, personas, mesas y filtrar categorías.
+- **Búsqueda (`search`) y numéricos (`number`):** Para buscar platillos, poner precios y contar cantidades en el POS.
+- **Contraseña (`password`), archivos (`file`), campos ocultos (`hidden`) y botones (`<button>`):** Para login, subida de fotos del menú, tokens de seguridad CSRF y acciones del sistema.
 
-### 3.3 Categorías y estructura de productos
-El catálogo contempla **3 tipos principales** (*Comidas*, *Bebidas* y *Postres*) divididos en múltiples subcategorías (*Entradas, Pastas, Hamburguesas, Cortes, Naturales, Embotellados, Cervezas, Cocteles con alcohol, Cocteles sin alcohol, Vinos y Postres*). Cada producto cuenta con `id_producto`, `nombre`, `descripcion`, `precio`, `imagen`, `disponible` e `id_categoria`.
+### 3.3 Categorías y catálogo
+El menú se divide en **3 tipos** (*Comidas*, *Bebidas* y *Postres*) con múltiples categorías (*Entradas, Pastas, Hamburguesas, Cortes, Naturales, Embotellados, Cervezas, Cocteles con/sin alcohol, Vinos y Postres*). Cada producto tiene ID, nombre, descripción, precio, imagen, disponibilidad y categoría.
 
-### 3.4 Operaciones CRUD implementadas
-- **Usuarios y roles:** `vistas/usuarios_pos.php` → `UsuarioController.php` → `UsuarioModel.php`.
-- **Categorías y productos:** `vistas/menu_pos.php` → `MenuController.php` → `MenuModel.php`.
-- **Mesas y pedidos:** `vistas/pedidos.php` → `PedidoController.php` → `PedidoModel.php`.
-- **Turnos de caja y pagos:** `vistas/caja_pos.php` → `CajaController.php` → `CajaModel.php`.
-- **Reservaciones:** `vistas/inicio.php` / `reservaciones_pos.php` → `ReservacionController.php` / `ReservacionAdminController.php` → `ReservacionModel.php`.
-- **Galería fotográfica:** `vistas/galeria_pos.php` → `GaleriaController.php` → `GaleriaModel.php`.
+### 3.4 Operaciones CRUD
+En todo el sistema se aplican las 4 operaciones básicas (**Crear, Leer, Actualizar y Eliminar**) siguiendo el flujo `Vista → Controlador → Modelo`:
 
-### 3.5 Módulo de reportes (`vistas/reportes_pos.php`)
-Filtrado por rango de fechas (`Desde` – `Hasta`) mediante `modelos/ReporteModel.php`:
-- Resumen general (total cobrado en pagos vs. total en pedidos no cancelados).
-- Ventas por día desglosadas por método de pago (efectivo, tarjeta, transferencia).
+- **CRUD completo:** en **Menú/Categorías** (`menu_pos.php`) y **Galería** (`galeria_pos.php`), donde se puede crear, listar, editar, pausar o eliminar si no hay ventas ligadas.
+- **Borrado lógico (desactivar/cancelar):** en **Usuarios** (`usuarios_pos.php`), **Pedidos** (`pedidos.php`), **Caja** (`caja_pos.php`) y **Reservaciones** (`reservaciones_pos.php`), donde en lugar de borrar filas con `DELETE`, se cambia su estado con `UPDATE` para no perder el historial de ventas ni los tickets.
+
+### 3.5 Reportes (`vistas/reportes_pos.php`)
+Permite filtrar por rango de fechas para consultar:
+- Total cobrado en pagos vs. total en pedidos no cancelados.
+- Ventas por día desglosadas por método de pago (efectivo, tarjeta y transferencia).
 - Historial y total cobrado por turno de caja y cajero.
-- Ranking de productos más vendidos (unidades vendidas e ingreso generado).
+- Ranking de productos más vendidos (unidades e ingresos).
