@@ -1,6 +1,5 @@
 # Desarrollo de Aplicaciones Web — MipiWeb (Rincón del Sabor)
 
-Este documento describe cómo el proyecto **MipiWeb** cumple con cada uno de los lineamientos de la asignatura **Desarrollo de Aplicaciones Web**.
 
 ---
 
