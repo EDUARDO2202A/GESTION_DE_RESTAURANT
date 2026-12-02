@@ -271,9 +271,7 @@ erDiagram
 
 ### 7.1 Llaves primarias (Primary Keys)
 
-Las llaves primarias permiten identificar de forma única cada registro.
-
-Ejemplos:
+Ejemplos que se usaron en nuestras tablas:
 
 | Tabla | Llave primaria |
 |---|---|
@@ -286,23 +284,6 @@ Ejemplos:
 | `reservaciones` | `id_reservacion` |
 | `pagos` | `id_pago` |
 
-### 7.2 Llaves foráneas (Foreign Keys)
-
-Las llaves foráneas permiten establecer relaciones entre tablas.
-
-Ejemplos del diseño lógico:
-
-- `usuarios.id_rol` → `roles.id_rol`
-- `productos.id_categoria` → `categorias.id_categoria`
-- `detalle_pedido.id_pedido` → `pedidos.id_pedido`
-- `detalle_pedido.id_producto` → `productos.id_producto`
-- `reservaciones.id_mesa` → `mesas.id_mesa`
-- `pagos.id_pedido` → `pedidos.id_pedido`
-- `entregas_domicilio.id_pedido` → `pedidos.id_pedido`
-
-Estas relaciones permiten consultar información relacionada sin duplicar innecesariamente los datos.
-
----
 
 ## 8. Tipos de Datos Utilizados
 
