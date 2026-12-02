@@ -1,6 +1,6 @@
 
 #  Diseño del Sistema
-## RINCÓN DEL SAZÓN | Sistema de Gestión para Restaurantes
+## RINCÓN DEL SABOR | Sistema de Gestión para Restaurantes
 
 Este documento describe la arquitectura, los componentes, los diagramas y el diseño de la base de datos utilizados en el desarrollo de **Rincon del Sabor**.
 
@@ -198,7 +198,7 @@ flowchart LR
     end
 ```
 
-Los permisos efectivos se validan mediante las sesiones y los roles definidos en el sistema.
+
 
 ---
 
@@ -206,7 +206,7 @@ Los permisos efectivos se validan mediante las sesiones y los roles definidos en
 
 ### 5.1 Sistema gestor
 
-MipiWeb utiliza **PostgreSQL**, alojado en **Supabase**.
+RINCON DEL SABOR utiliza **PostgreSQL**, alojado en **Supabase**.
 
 Se eligió un modelo de base de datos relacional porque permite organizar la información en tablas y establecer relaciones entre los registros.
 
