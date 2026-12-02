@@ -98,14 +98,15 @@
     position: relative;
 }
 
-/* Gorro anclado a la R, en lugar de a la caja completa de h1 */
+/* Gorro anclado arriba de la R sin taparla */
 .inicio-page .hero h1 .hero-titulo-primera::before {
     content: "";
     position: absolute;
-    width: 1.40em;
-    height: 1.19em;
-    top: -.29em;
-    left: -.52em;
+    width: 1.15em;
+    height: 0.98em;
+    top: -.56em;
+    left: -.38em;
+    transform: rotate(-8deg);
     background: url('../img/Navidad/gorro-referencia.png') center / contain no-repeat;
     pointer-events: none;
     z-index: 3;
@@ -153,12 +154,12 @@
 }
 
 @keyframes navidad-flecha {
-    0%, 100% {transform: translateY(-3px); opacity: .65}
-    50% {transform: translateY(3px); opacity: 1}
+    0%, 100% { transform: translateY(-3px); opacity: .65; }
+    50% { transform: translateY(3px); opacity: 1; }
 }
 
 .inicio-page .navbar {
-    z-index: 10;
+    z-index: 100;
 }
 
 /* Tamaño mediano y pantallas bajas */
@@ -208,10 +209,10 @@
         line-height: 1;
     }
     .inicio-page .hero h1 .hero-titulo-primera::before {
-        width: 1.18em;
-        height: 1em;
-        top: -.29em;
-        left: -.34em;
+        width: 1.02em;
+        height: 0.88em;
+        top: -.50em;
+        left: -.30em;
     }
     .inicio-page .hero-descripcion {
         margin-top: 6px;
@@ -223,7 +224,7 @@
 
 @media (max-width: 430px) {
     .inicio-page .hero h1 { font-size: clamp(2.25rem, 10.3vw, 3.2rem); }
-    .inicio-page .hero h1 .hero-titulo-primera::before { left: -.26em; }
+    .inicio-page .hero h1 .hero-titulo-primera::before { left: -.24em; }
     .inicio-page .hero::after { height: 100px; background-size: auto 100px, auto 100px; }
     .inicio-page .hero::before { opacity: .42; background-size: auto 65px, auto 65px; height: 65px; }
 }
@@ -234,7 +235,6 @@
 
 /* ===== TEMA NAVIDEÑO EN TODA LA PÁGINA ===== */
 
-/* Navbar y detalles dorados */
 .inicio-page .navbar.scrolled {
     border-bottom: 2px solid #D4AF37;
 }
@@ -247,8 +247,8 @@
     background: #0F4224;
 }
 
-/* Sección Menú */
 .inicio-page .seccion-menu {
+    background: #EDF4EE;
     border-top: 4px solid #D4AF37;
 }
 
@@ -274,9 +274,14 @@
     border-color: #165B33;
 }
 
-/* Sección Reservaciones */
 .inicio-page .seccion-reservaciones {
+    background: #9B1C31;
     border-top: 4px solid #D4AF37;
+}
+
+.inicio-page .reservas-encabezado h2,
+.inicio-page .reservas-encabezado p {
+    color: #FFFFFF;
 }
 
 .inicio-page .reservas-etiqueta {
@@ -295,18 +300,21 @@
     background: #0F4224;
 }
 
-/* Sección Nosotros */
 .inicio-page .seccion-nosotros {
     border-top: 4px solid #165B33;
 }
 
-/* Pie de página navideño */
 .inicio-page .pie-pagina {
     background: #165B33;
     border-top: 3px solid #D4AF37;
 }
 
 /* ===== PEDIDOS A DOMICILIO NAVIDEÑO ===== */
+
+body:has(.panel-carrito) {
+    background: #E5EFE7;
+}
+
 body:has(.panel-carrito) .barra {
     border-bottom: 2px solid #D4AF37;
 }
@@ -339,29 +347,8 @@ body:has(.panel-carrito) .pie {
     border-top: 3px solid #D4AF37;
 }
 
-/* ===== FONDOS NAVIDEÑOS Y NIEVE ANIMADA ===== */
+/* ===== NIEVE ANIMADA ===== */
 
-/* Fondo verde invierno suave en el menú */
-.inicio-page .seccion-menu {
-    background: #EDF4EE;
-}
-
-/* Fondo rojo navideño en reservaciones */
-.inicio-page .seccion-reservaciones {
-    background: #9B1C31;
-}
-
-.inicio-page .reservas-encabezado h2,
-.inicio-page .reservas-encabezado p {
-    color: #FFFFFF;
-}
-
-/* Fondo invernal en pedidos a domicilio */
-body:has(.panel-carrito) {
-    background: #F4F8F5;
-}
-
-/* Nieve animada cayendo en toda la página (sin bloquear clics) */
 body.inicio-page::after,
 body:has(.panel-carrito)::after {
     content: "";
@@ -379,13 +366,18 @@ body:has(.panel-carrito)::after {
     animation: caer-nieve 10s linear infinite;
 }
 
+body:has(.panel-carrito)::after {
+    background-image:
+        radial-gradient(3.5px 3.5px at 20px 30px, rgba(120, 175, 215, 0.75) 50%, transparent 51%),
+        radial-gradient(3px 3px at 90px 120px, rgba(255, 255, 255, 0.95) 50%, transparent 51%),
+        radial-gradient(4px 4px at 160px 60px, rgba(212, 175, 55, 0.55) 50%, transparent 51%),
+        radial-gradient(3px 3px at 230px 170px, rgba(120, 175, 215, 0.65) 50%, transparent 51%),
+        radial-gradient(2.5px 2.5px at 310px 40px, rgba(255, 255, 255, 0.9) 50%, transparent 51%);
+}
+
 @keyframes caer-nieve {
-    from {
-        background-position: 0 0;
-    }
-    to {
-        background-position: 60px 240px;
-    }
+    from { background-position: 0 0; }
+    to { background-position: 60px 240px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
