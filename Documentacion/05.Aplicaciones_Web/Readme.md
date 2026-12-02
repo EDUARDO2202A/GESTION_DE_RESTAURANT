@@ -19,17 +19,15 @@ La apariencia visual se mantiene uniforme mediante archivos CSS3 externos vincul
 ### 1.3 Interactividad del lado del cliente (JavaScript)
 En la carpeta assets/ separamos el JavaScript por vista para hacer la página rápida y sin recargas innecesarias:
 
-Del lado del cliente (página pública):
+#### Del lado del cliente (página pública)
+- **`inicio.js`**: Controla la navegación móvil, las animaciones al hacer scroll, la validación de fechas futuras en reservaciones y el filtro doble enlazado (*Tipo → Categoría*).
+- **`reservas_disponibilidad.js`**: Consulta al servidor en segundo plano (`fetch`) para mostrar en vivo qué mesas están libres según fecha, hora y personas.
+- **`pedido_domicilio.js`**: Maneja el carrito temporal en la memoria del navegador (suma, resta y calcula el total al instante) y, al confirmar, lo envía en JSON a PHP.
 
--inicio.js controla la navegación móvil, las animaciones al hacer scroll, que no reserven en fechas pasadas y el filtro doble enlazado de Tipo → Categoría.
--reservas_disponibilidad.js consulta al servidor en segundo plano (fetch) para mostrar en vivo qué mesas están libres según la fecha, hora y personas.
--pedido_domicilio.js maneja el carrito temporal en la memoria del navegador: suma, resta y calcula el total al instante, y solo cuando confirmas lo manda a PHP en JSON.
-
-Del lado del personal (Punto de Venta):
-
--pedidos_pos.js tiene el buscador instantáneo, los filtros y el cálculo en vivo del pedido que está armando el mesero.
--caja_pos.js registra los cobros en segundo plano por AJAX sin recargar la pantalla y te da directo el enlace del ticket.
--pos_scroll.js es un script reutilizable que recuerda en qué altura estabas al enviar un formulario para que no te regrese hasta arriba."
+#### Del lado del personal (Punto de Venta)
+- **`pedidos_pos.js`**: Incluye el buscador instantáneo, los filtros y el cálculo en vivo del pedido que está armando el mesero.
+- **`caja_pos.js`**: Registra los cobros en segundo plano mediante AJAX sin recargar la pantalla y muestra el enlace directo al ticket.
+- **`pos_scroll.js`**: Script reutilizable que recuerda la posición vertical de la pantalla al enviar un formulario para evitar que regrese hasta arriba.
 
 ---
 
