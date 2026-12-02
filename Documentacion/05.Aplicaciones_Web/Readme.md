@@ -1,0 +1,74 @@
+# Desarrollo de Aplicaciones Web — MipiWeb (Rincón del Sabor)
+
+Este documento describe cómo el proyecto **MipiWeb** cumple con cada uno de los lineamientos de la asignatura **Desarrollo de Aplicaciones Web**.
+
+---
+
+## 1. Arquitectura FrontEnd (HTML5, CSS3 y JavaScript)
+
+### 1.1 Estructura HTML5 semántica
+Todas las interfaces públicas y del punto de venta (`vistas/*.php`) están construidas con etiquetas semánticas de HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`, `<details>`), correcto anidamiento, atributos de validación nativa (`required`, `min`, `max`, `pattern`, `maxlength`) y accesibilidad (`aria-label`, `aria-expanded`, `role="status"`, `role="alert"`).
+
+### 1.2 Hojas de estilo CSS3 externas y uniformes
+La apariencia visual se mantiene uniforme mediante archivos CSS3 externos vinculados en el `<head>` de cada vista, organizados en `vistas/assets/css/`:
+
+- **Variables globales compartidas:** `variables-publicas.css` y `variables-pos.css` (paleta de colores, tipografías `Outfit` y `DM Sans`).
+- **Sitio público:** `inicio.css`, `navidad.css`, `pedido_domicilio.css`.
+- **Punto de venta (POS):** `estilos.css`, `panel.css`, `pedidos.css`, `menu_pos.css`, `usuarios_pos.css`, `caja.css`, `reservaciones_pos.css`, `reporte_ventas.css`, `galeria_pos.css`.
+- **Diseño responsivo:** Adaptación a computadora, tablet y celular mediante `@media` queries y carrusel horizontal deslizable en el catálogo.
+
+### 1.3 Interactividad del lado del cliente (JavaScript)
+Los scripts en `assets/` mejoran la experiencia sin recargas innecesarias:
+
+- `inicio.js`: Menú hamburguesa móvil, animaciones al hacer scroll (`IntersectionObserver`), validación de fecha/hora futura en reservaciones, desplazamiento suave al inicio y filtro doble enlazado (**Tipo → Categoría**).
+- `reservas_disponibilidad.js`: Consulta asíncrona al servidor para mostrar en vivo las mesas libres según fecha, hora y número de personas.
+- `pedido_domicilio.js`: Carrito de compras interactivo en memoria (agregar, sumar, restar, calcular subtotal y total en vivo, máximo 20 productos distintos) y filtro por tipo/categoría.
+- `pedidos_pos.js`: Buscador instantáneo, filtro por tipo/categoría, cálculo en vivo del pedido actual y persistencia de paneles abiertos.
+- `caja_pos.js`: Registro de cobros mediante peticiones AJAX sin recargar la pantalla.
+- `pos_scroll.js`: Conserva la posición vertical de la pantalla tras enviar formularios en el POS.
+
+---
+
+## 2. BackEnd y Despliegue en la Nube
+
+- **Lenguaje de servidor:** PHP 8 bajo patrón **Modelo – Vista – Controlador (MVC)** (`modelos/`, `vistas/`, `controladores/`).
+- **Base de datos:** Base de datos relacional **PostgreSQL** alojada en **Supabase**, accedida mediante **PDO** con sentencias preparadas y transacciones (`modelos/conexion.php`).
+- **Publicación en servidor gratuito:** Desplegado en **Render** mediante `Dockerfile` (`php:8.2-apache` + `pdo_pgsql`) conectado a la rama `main` de GitHub:
+  - URL pública: `https://mipiweb-sitio-web-para-restaurant.onrender.com`
+
+---
+
+## 3. Cumplimiento Funcional del Sistema
+
+### 3.1 Roles de usuario y control de acceso
+El control de acceso se gestiona con sesiones PHP (`config/verificar_sesion.php` y `controladores/LoginController.php`):
+
+| Rol | Alcance dentro del sistema |
+| :--- | :--- |
+| **Cliente (público)** | Consulta información del restaurante y menú filtrado (`inicio.php`), realiza pedidos a domicilio (`pedido_domicilio.php`) y solicita/confirma reservaciones de mesas libres. |
+| **Mesero** | Registra pedidos en mesa o para llevar y administra el estado de mesas y pedidos (`pedidos.php`). |
+| **Cajero** | Abre y cierra turnos de caja, registra cobros, genera tickets (`caja_pos.php`, `ticket.php`), gestiona reservaciones (`reservaciones_pos.php`) y atiende pedidos. |
+| **Administrador** | Acceso total a todos los módulos, incluyendo gestión de usuarios (`usuarios_pos.php`), menú (`menu_pos.php`), galería (`galeria_pos.php`) y reportes (`reportes_pos.php`). |
+
+### 3.2 Controles de formulario implementados (más de 5 tipos)
+- Texto (`type="text"`), Teléfono (`type="tel"`), Contraseña (`type="password"`), Búsqueda (`type="search"`).
+- Numéricos (`type="number"`), Fecha (`type="date"`), Hora (`type="time"`).
+- Listas desplegables (`<select>`), Áreas de texto (`<textarea>`), Subida de imágenes (`type="file"`), Campos ocultos de seguridad CSRF (`type="hidden"`) y botones de acción (`<button>`).
+
+### 3.3 Categorías y estructura de productos
+El catálogo contempla **3 tipos principales** (*Comidas*, *Bebidas* y *Postres*) divididos en múltiples subcategorías (*Entradas, Pastas, Hamburguesas, Cortes, Naturales, Embotellados, Cervezas, Cocteles con alcohol, Cocteles sin alcohol, Vinos y Postres*). Cada producto cuenta con `id_producto`, `nombre`, `descripcion`, `precio`, `imagen`, `disponible` e `id_categoria`.
+
+### 3.4 Operaciones CRUD implementadas
+- **Usuarios y roles:** `vistas/usuarios_pos.php` → `UsuarioController.php` → `UsuarioModel.php`.
+- **Categorías y productos:** `vistas/menu_pos.php` → `MenuController.php` → `MenuModel.php`.
+- **Mesas y pedidos:** `vistas/pedidos.php` → `PedidoController.php` → `PedidoModel.php`.
+- **Turnos de caja y pagos:** `vistas/caja_pos.php` → `CajaController.php` → `CajaModel.php`.
+- **Reservaciones:** `vistas/inicio.php` / `reservaciones_pos.php` → `ReservacionController.php` / `ReservacionAdminController.php` → `ReservacionModel.php`.
+- **Galería fotográfica:** `vistas/galeria_pos.php` → `GaleriaController.php` → `GaleriaModel.php`.
+
+### 3.5 Módulo de reportes (`vistas/reportes_pos.php`)
+Filtrado por rango de fechas (`Desde` – `Hasta`) mediante `modelos/ReporteModel.php`:
+- Resumen general (total cobrado en pagos vs. total en pedidos no cancelados).
+- Ventas por día desglosadas por método de pago (efectivo, tarjeta, transferencia).
+- Historial y total cobrado por turno de caja y cajero.
+- Ranking de productos más vendidos (unidades vendidas e ingreso generado).
