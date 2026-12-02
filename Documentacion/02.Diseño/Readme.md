@@ -182,10 +182,10 @@ flowchart LR
     CJ --> T["Administrar turnos de caja"]
     CJ --> R["Consultar reservaciones"]
 
-    A["Administrador"] --> U["Gestionar usuarios"]
-    A --> ME["Administrar menú"]
-    A --> GA["Gestionar galería"]
-    A --> RE["Consultar reportes"]
+    A["Administrador"] --> P
+    A --> C
+    A --> T
+    A --> R
     A --> U["Gestionar usuarios"]
     A --> ME["Administrar menú"]
     A --> GA["Gestionar galería"]
