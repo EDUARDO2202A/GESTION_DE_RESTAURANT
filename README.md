@@ -1,5 +1,5 @@
 ﻿
-# RINCON DEL SABOR | Sistema web de gestión para restaurantes
+# RINÓN DEL SABOR | Sistema web de gestión para restaurantes
 
 **RINCÓN DEL SABOR** es una aplicación web desarrollada para apoyar la operación de un restaurante desde una misma plataforma. Combina un **sitio público para clientes** con un **panel administrativo (POS)** para gestionar el menú, los pedidos, las reservaciones, los usuarios, la caja y los reportes de ventas.
 
