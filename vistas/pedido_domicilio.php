@@ -55,10 +55,11 @@ if (
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
-          rel="stylesheet">
+        rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
     <link rel="stylesheet" href="assets/css/pedido_domicilio.css?v=5">
+    <link rel="stylesheet" href="assets/css/navidad.css?v=5">
 
     <style>
         .filtro-domicilio {
