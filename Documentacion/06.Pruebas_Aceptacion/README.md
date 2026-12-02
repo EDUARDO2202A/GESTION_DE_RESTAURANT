@@ -1,6 +1,6 @@
 
 # Pruebas de Aceptación
-##| Rincón del Sabor
+## Rincón del Sabor
 
 **Asignatura:** Construcción de Software  
 **Proyecto:** Sistema de Gestión para Restaurantes  
