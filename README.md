@@ -225,7 +225,7 @@ Estas medidas forman parte de la implementación actual, pero **no sustituyen un
 
 Proyecto académico desarrollado de forma colaborativa. Las contribuciones se gestionan mediante Git y GitHub, utilizando ramas de trabajo y revisando los cambios antes de integrarlos.
 
-**Repositorio:** [MipiWeb_Sitio_Web_Para_Restaurant](https://github.com/EDUARDO2202A/GESTION_DE_RESTAURANT))
+**Repositorio:** [GESTION DE RESTAURANT](https://github.com/EDUARDO2202A/GESTION_DE_RESTAURANT))
 
 
 ##  Enlaces del proyecto
