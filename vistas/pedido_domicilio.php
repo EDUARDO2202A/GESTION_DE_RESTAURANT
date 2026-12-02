@@ -58,7 +58,7 @@ if (
           rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
-    <link rel="stylesheet" href="assets/css/pedido_domicilio.css">
+    <link rel="stylesheet" href="assets/css/pedido_domicilio.css?v=4">
 
     <style>
         .filtro-domicilio {

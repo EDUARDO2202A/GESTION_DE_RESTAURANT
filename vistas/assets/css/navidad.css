@@ -231,3 +231,110 @@
 @media (prefers-reduced-motion: reduce) {
     .inicio-page .hero .indicador-scroll::before { animation: none; }
 }
+
+/* ===== TEMA NAVIDEÑO EN TODA LA PÁGINA ===== */
+
+/* Navbar y detalles dorados */
+.inicio-page .navbar.scrolled {
+    border-bottom: 2px solid #D4AF37;
+}
+
+.inicio-page .nav-enlaces .nav-reservar {
+    background: #165B33;
+}
+
+.inicio-page .nav-enlaces .nav-reservar:hover {
+    background: #0F4224;
+}
+
+/* Sección Menú */
+.inicio-page .seccion-menu {
+    border-top: 4px solid #D4AF37;
+}
+
+.inicio-page .etiqueta-seccion::before,
+.inicio-page .reservas-etiqueta::before {
+    content: "❄ ";
+}
+
+.inicio-page .etiqueta-seccion::after,
+.inicio-page .reservas-etiqueta::after {
+    content: " ❄";
+}
+
+.inicio-page .producto-card {
+    border: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.inicio-page .producto-etiqueta {
+    border: 1px solid #D4AF37;
+}
+
+.inicio-page .menu-filtro select {
+    border-color: #165B33;
+}
+
+/* Sección Reservaciones */
+.inicio-page .seccion-reservaciones {
+    border-top: 4px solid #D4AF37;
+}
+
+.inicio-page .reservas-etiqueta {
+    background: #165B33;
+}
+
+.inicio-page .form-reservacion {
+    border: 2px solid rgba(212, 175, 55, 0.5);
+}
+
+.inicio-page .boton-reservar {
+    background: #165B33;
+}
+
+.inicio-page .boton-reservar:hover {
+    background: #0F4224;
+}
+
+/* Sección Nosotros */
+.inicio-page .seccion-nosotros {
+    border-top: 4px solid #165B33;
+}
+
+/* Pie de página navideño */
+.inicio-page .pie-pagina {
+    background: #165B33;
+    border-top: 3px solid #D4AF37;
+}
+
+/* ===== PEDIDOS A DOMICILIO NAVIDEÑO ===== */
+body:has(.panel-carrito) .barra {
+    border-bottom: 2px solid #D4AF37;
+}
+
+body:has(.panel-carrito) .encabezado .etiqueta {
+    color: #165B33;
+}
+
+body:has(.panel-carrito) .encabezado .etiqueta::before,
+body:has(.panel-carrito) .encabezado .etiqueta::after {
+    content: " ❄ ";
+}
+
+body:has(.panel-carrito) .producto,
+body:has(.panel-carrito) .panel-carrito {
+    border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+body:has(.panel-carrito) .confirmar {
+    background: #165B33;
+}
+
+body:has(.panel-carrito) .confirmar:hover {
+    background: #0F4224;
+}
+
+body:has(.panel-carrito) .pie {
+    background: #165B33;
+    color: #ffffff;
+    border-top: 3px solid #D4AF37;
+}
