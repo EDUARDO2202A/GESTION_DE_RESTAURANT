@@ -133,12 +133,6 @@ utilizado en el cálculo V(G) = 3.
 | CP-04 | Pendiente de comprobar | No ejecutado |
 | CP-05 | Pendiente de comprobar | No ejecutado |
 
-### Criterios de evaluación
-
-- **Aprobado:** el resultado real coincide con el esperado.
-- **Fallido:** el resultado real no coincide con el esperado.
-- **Bloqueado:** no fue posible ejecutar la prueba por alguna dependencia.
-- **No ejecutado:** todavía no se ha realizado la prueba.
 
 ### Conclusión
 
