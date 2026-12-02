@@ -352,17 +352,17 @@ El sistema permite registrar pedidos desde la aplicación pública y desde el m�
 flowchart TD
     A["Inicio"] --> B{"Tipo de pedido"}
 
-    B -->|A domicilio| C["Seleccionar productos"]
-    B -->|Presencial| D["Seleccionar mesa y productos"]
+    B -->|A domicilio| C["Seleccionar<br/>productos"]
+    B -->|Presencial| D["Seleccionar mesa<br/>y productos"]
 
-    C --> E["Capturar datos de entrega"]
+    C --> E["Capturar datos<br/>de entrega"]
     D --> F["Registrar pedido"]
 
     E --> F
 
-    F --> G["Guardar pedido y detalles"]
-    G --> H["Consultar desde el POS"]
-    H --> I["Actualizar estado"]
+    F --> G["Guardar pedido<br/>y detalles"]
+    G --> H["Consultar<br/>desde el POS"]
+    H --> I["Actualizar<br/>estado"]
     I --> J["Registrar cobro"]
 ```
 
