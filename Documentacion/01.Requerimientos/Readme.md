@@ -1,6 +1,6 @@
 
 # Especificación de Requerimientos
-## MipiWeb | Sistema de Gestión para Restaurantes
+## RICÓN DEL SABOR | Sistema de Gestión para Restaurantes
 
 Esta sección describe los **requerimientos funcionales, no funcionales y reglas de negocio** del sistema MipiWeb.
 
@@ -20,9 +20,8 @@ Los requerimientos funcionales establecen las operaciones y servicios que debe p
 | **RF06** | Control de caja y cobros | Permitir abrir y cerrar turnos de caja, registrar pagos mediante efectivo, tarjeta o transferencia y consultar los comprobantes de venta. |
 | **RF07** | Gestión de reservaciones | Permitir al cliente seleccionar fecha, hora y número de personas, consultar mesas disponibles, elegir una mesa y confirmar automáticamente su reservación. |
 | **RF08** | Reportes de ventas | Permitir al administrador consultar reportes de ventas por fechas, turnos y productos. |
-| **RF09** | Gestión de galería fotográfica | Permitir al administrador agregar, modificar, ordenar, activar, desactivar y eliminar fotografías de la sección "Nuestra historia". |
-| **RF10** | Información pública del restaurante | Mostrar el nombre, descripción, historia, menú e información de contacto del restaurante. |
-| **RF11** | Gestión de entregas a domicilio | Registrar el nombre, teléfono, dirección y referencias de entrega, relacionándolos con el pedido correspondiente. |
+| **RF09** | Información pública del restaurante | Mostrar el nombre, descripción, historia, menú e información de contacto del restaurante. |
+| **RF10** | Gestión de entregas a domicilio | Registrar el nombre, teléfono, dirección y referencias de entrega, relacionándolos con el pedido correspondiente. |
 
 ---
 
@@ -34,13 +33,12 @@ Los requerimientos no funcionales establecen las características de calidad, se
 |---|---|---|
 | **RNF01** | Seguridad | Almacenar contraseñas mediante algoritmos hash seguros, utilizar consultas preparadas con PDO y proteger el acceso mediante sesiones, roles y validaciones. |
 | **RNF02** | Usabilidad | Ofrecer interfaces claras, intuitivas y fáciles de utilizar para clientes y empleados. |
-| **RNF03** | Diseño responsivo | Adaptar las páginas a computadoras, tabletas y dispositivos móviles. |
-| **RNF04** | Rendimiento | Procesar las operaciones eficientemente y utilizar JavaScript para realizar consultas asíncronas cuando sea necesario. |
-| **RNF05** | Integridad de datos | Mantener la consistencia de la información almacenada en PostgreSQL, evitando registros inválidos y reservaciones incompatibles. |
-| **RNF06** | Mantenibilidad | Organizar el código mediante una arquitectura basada en Modelo-Vista-Controlador (MVC), separando modelos, vistas y controladores. |
-| **RNF07** | Disponibilidad | Permitir el acceso mediante un servidor web compatible con PHP y conectado a PostgreSQL en Supabase. |
-| **RNF08** | Compatibilidad | Garantizar el funcionamiento en navegadores modernos y entornos compatibles con las tecnologías utilizadas. |
-| **RNF09** | Protección de información | Mantener las credenciales y configuraciones sensibles fuera de los archivos públicos del repositorio. |
+| **RNF03** | Rendimiento | Procesar las operaciones eficientemente y utilizar JavaScript para realizar consultas asíncronas cuando sea necesario. |
+| **RNF04** | Integridad de datos | Mantener la consistencia de la información almacenada en PostgreSQL, evitando registros inválidos y reservaciones incompatibles. |
+| **RNF05** | Mantenibilidad | Organizar el código mediante una arquitectura basada en Modelo-Vista-Controlador (MVC), separando modelos, vistas y controladores. |
+| **RNF06** | Disponibilidad | Permitir el acceso mediante un servidor web compatible con PHP y conectado a PostgreSQL en Supabase. |
+| **RNF07** | Compatibilidad | Garantizar el funcionamiento en navegadores modernos y entornos compatibles con las tecnologías utilizadas. |
+| **RNF08** | Protección de información | Mantener las credenciales y configuraciones sensibles fuera de los archivos públicos del repositorio. |
 
 ---
 
@@ -58,19 +56,6 @@ Las reglas de negocio definen las condiciones que deben cumplirse durante las op
 | **RN06** | Cada reservación contempla un periodo de ocupación de dos horas. |
 | **RN07** | Las operaciones de caja deben asociarse con los turnos y pedidos correspondientes. |
 | **RN08** | Las fotografías desactivadas no deben mostrarse en la galería pública. |
-
----
-
-## 4. Requerimientos de la Propuesta Original Pendientes de Verificación
-
-La propuesta inicial del proyecto contemplaba algunas funcionalidades adicionales que requieren comprobarse antes de considerarse completamente implementadas.
-
-| Código original | Requerimiento | Estado |
-|---|---|---|
-| **RF03** | Registro e inicio de sesión de clientes. | Pendiente de verificación |
-| **RF04** | Seguimiento de pedidos en tiempo real desde el sitio público, sin recargar la página. | Pendiente de verificación |
-
-> **Nota:** Los requerimientos descritos establecen las funciones y características esperadas del sistema. Su cumplimiento debe documentarse mediante las pruebas de aceptación correspondientes.
 
 ---
 
