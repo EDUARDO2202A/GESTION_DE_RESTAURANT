@@ -53,9 +53,10 @@ El control de acceso se gestiona con sesiones PHP (`config/verificar_sesion.php`
 | **Administrador** | Acceso total a todos los módulos, incluyendo gestión de usuarios (`usuarios_pos.php`), menú (`menu_pos.php`), galería (`galeria_pos.php`) y reportes (`reportes_pos.php`). |
 
 ### 3.2 Controles de formulario implementados (más de 5 tipos)
-- Texto (`type="text"`), Teléfono (`type="tel"`), Contraseña (`type="password"`), Búsqueda (`type="search"`).
-- Numéricos (`type="number"`), Fecha (`type="date"`), Hora (`type="time"`).
-- Listas desplegables (`<select>`), Áreas de texto (`<textarea>`), Subida de imágenes (`type="file"`), Campos ocultos de seguridad CSRF (`type="hidden"`) y botones de acción (`<button>`).
+- **Texto (`text`), teléfono (`tel`) y áreas de texto (`textarea`):** Para capturar datos del cliente, dirección y referencias en reservaciones y pedidos a domicilio.
+- **Fecha (`date`), hora (`time`) y listas desplegables (`<select>`):** Para elegir horario, número de personas, mesas y filtrar categorías.
+- **Búsqueda (`search`) y numéricos (`number`):** Para buscar platillos, capturar precios y contar cantidades en el punto de venta.
+- **Contraseña (`password`), subida de archivos (`file`), campos ocultos (`hidden`) y botones (`<button>`):** Para el inicio de sesión del personal, carga de fotografías del menú, tokens CSRF de seguridad y acciones del sistema.
 
 ### 3.3 Categorías y estructura de productos
 El catálogo contempla **3 tipos principales** (*Comidas*, *Bebidas* y *Postres*) divididos en múltiples subcategorías (*Entradas, Pastas, Hamburguesas, Cortes, Naturales, Embotellados, Cervezas, Cocteles con alcohol, Cocteles sin alcohol, Vinos y Postres*). Cada producto cuenta con `id_producto`, `nombre`, `descripcion`, `precio`, `imagen`, `disponible` e `id_categoria`.
