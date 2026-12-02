@@ -175,21 +175,29 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    M["Mesero"] --> P["Gestionar pedidos y mesas"]
+    M["Mesero"] --> SG1
+    CJ["Cajero"] --> SG1
+    CJ --> SG2
+    A["Administrador"] --> SG1
+    A --> SG2
+    A --> SG3
 
-    CJ["Cajero"] --> P
-    CJ --> C["Registrar cobros"]
-    CJ --> T["Administrar turnos de caja"]
-    CJ --> R["Consultar reservaciones"]
+    subgraph SG1["Pedidos y Mesas"]
+        P["Gestionar pedidos y mesas"]
+    end
 
-    A["Administrador"] --> P
-    A --> C
-    A --> T
-    A --> R
-    A --> U["Gestionar usuarios"]
-    A --> ME["Administrar menú"]
-    A --> GA["Gestionar galería"]
-    A --> RE["Consultar reportes"]
+    subgraph SG2["Caja y Reservaciones"]
+        C["Registrar cobros"]
+        T["Administrar turnos de caja"]
+        R["Consultar reservaciones"]
+    end
+
+    subgraph SG3["Administración del Sistema"]
+        U["Gestionar usuarios"]
+        ME["Administrar menú"]
+        GA["Gestionar galería"]
+        RE["Consultar reportes"]
+    end
 ```
 
 Los permisos efectivos se validan mediante las sesiones y los roles definidos en el sistema.
