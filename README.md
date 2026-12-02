@@ -189,7 +189,7 @@ http://localhost/MipiWeb_Sitio_Web_Para_Restaurant/vistas/login_pos.php
 
 ## Manejo de imágenes
 
-El módulo de menú permite subir imágenes JPG, PNG o WebP (máximo **2 MB por archivo** según el controlador revisado). Los archivos se almacenan en el servidor web, por ejemplo en `vistas/assets/img/productos/`, y PostgreSQL guarda la **ruta** en `productos.imagen`.
+El módulo de menú permite subir imágenes JPG, PNG o WebP (máximo **10 MB por archivo** según el controlador revisado). Los archivos se almacenan en el servidor web, por ejemplo en `vistas/assets/img/productos/`, y PostgreSQL guarda la **ruta** en `productos.imagen`.
 
 El módulo de galería sigue una idea equivalente: almacena en `galeria_historia` la ubicación, descripción, orden y visibilidad de cada fotografía.
 
