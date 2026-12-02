@@ -69,7 +69,7 @@ function escapar($valor) {
 
     <link rel="stylesheet" href="assets/css/variables-publicas.css">
     <link rel="stylesheet" href="assets/css/inicio.css?v=4">
-    <link rel="stylesheet" href="assets/css/navidad.css?v=5">
+    <link rel="stylesheet" href="assets/css/navidad.css?v=6">
 
 
     <style>
