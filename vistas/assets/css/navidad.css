@@ -338,3 +338,59 @@ body:has(.panel-carrito) .pie {
     color: #ffffff;
     border-top: 3px solid #D4AF37;
 }
+
+/* ===== FONDOS NAVIDEÑOS Y NIEVE ANIMADA ===== */
+
+/* Fondo verde invierno suave en el menú */
+.inicio-page .seccion-menu {
+    background: #EDF4EE;
+}
+
+/* Fondo rojo navideño en reservaciones */
+.inicio-page .seccion-reservaciones {
+    background: #9B1C31;
+}
+
+.inicio-page .reservas-encabezado h2,
+.inicio-page .reservas-encabezado p {
+    color: #FFFFFF;
+}
+
+/* Fondo invernal en pedidos a domicilio */
+body:has(.panel-carrito) {
+    background: #F4F8F5;
+}
+
+/* Nieve animada cayendo en toda la página (sin bloquear clics) */
+body.inicio-page::after,
+body:has(.panel-carrito)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+        radial-gradient(2px 2px at 90px 120px, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+        radial-gradient(4px 4px at 160px 60px, rgba(212, 175, 55, 0.35) 50%, transparent 51%),
+        radial-gradient(3px 3px at 230px 170px, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+        radial-gradient(2px 2px at 310px 40px, rgba(255, 255, 255, 0.65) 50%, transparent 51%);
+    background-size: 360px 240px;
+    animation: caer-nieve 10s linear infinite;
+}
+
+@keyframes caer-nieve {
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: 60px 240px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.inicio-page::after,
+    body:has(.panel-carrito)::after {
+        animation: none;
+    }
+}
