@@ -1,7 +1,7 @@
-﻿# MipiWeb_Sitio_Web_Para_Restaurant
-# MipiWeb | Sistema web de gestión para restaurantes
+﻿
+# RINCON DEL SABOR | Sistema web de gestión para restaurantes
 
-**MipiWeb** es una aplicación web desarrollada para apoyar la operación de un restaurante desde una misma plataforma. Combina un **sitio público para clientes** con un **panel administrativo (POS)** para gestionar el menú, los pedidos, las reservaciones, los usuarios, la caja y los reportes de ventas.
+**RINCÓN DEL SABOR** es una aplicación web desarrollada para apoyar la operación de un restaurante desde una misma plataforma. Combina un **sitio público para clientes** con un **panel administrativo (POS)** para gestionar el menú, los pedidos, las reservaciones, los usuarios, la caja y los reportes de ventas.
 
 El proyecto busca reducir el registro manual de información, organizar los procesos del restaurante y ofrecer a los clientes una experiencia más sencilla al consultar el menú o solicitar un pedido a domicilio.
 
