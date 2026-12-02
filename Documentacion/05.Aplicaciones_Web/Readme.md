@@ -20,7 +20,7 @@ La apariencia visual se mantiene uniforme mediante archivos CSS3 externos vincul
 ### 1.3 Interactividad del lado del cliente (JavaScript)
 Los scripts en `assets/` mejoran la experiencia sin recargas innecesarias:
 
-- `inicio.js`: Menú hamburguesa móvil, animaciones al hacer scroll (`IntersectionObserver`), validación de fecha/hora futura en reservaciones, desplazamiento suave al inicio y filtro doble enlazado (**Tipo → Categoría**).
+- `inicio.js`: Menú móvil, animaciones al hacer scroll (`IntersectionObserver`), validación de fecha/hora futura en reservaciones, desplazamiento suave al inicio y filtro doble enlazado (**Tipo → Categoría**).
 - `reservas_disponibilidad.js`: Consulta asíncrona al servidor para mostrar en vivo las mesas libres según fecha, hora y número de personas.
 - `pedido_domicilio.js`: Carrito de compras interactivo en memoria (agregar, sumar, restar, calcular subtotal y total en vivo, máximo 20 productos distintos) y filtro por tipo/categoría.
 - `pedidos_pos.js`: Buscador instantáneo, filtro por tipo/categoría, cálculo en vivo del pedido actual y persistencia de paneles abiertos.
