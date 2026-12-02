@@ -1,6 +1,6 @@
 
 #  Diseño del Sistema
-## MipiWeb | Sistema de Gestión para Restaurantes
+## RINCÓN DEL SAZÓN | Sistema de Gestión para Restaurantes
 
 Este documento describe la arquitectura, los componentes, los diagramas y el diseño de la base de datos utilizados en el desarrollo de **Rincon del Sabor**.
 
@@ -37,7 +37,6 @@ Las vistas se dividen en:
 - Menú digital.
 - Pedidos a domicilio.
 - Reservaciones.
-- Galería fotográfica.
 
 **Vistas administrativas:**
 - Inicio de sesión.
@@ -48,7 +47,6 @@ Las vistas se dividen en:
 - Turnos de caja y cobros.
 - Reservaciones.
 - Reportes de ventas.
-- Administración de fotografías.
 
 **Ubicación:** `vistas/`
 
