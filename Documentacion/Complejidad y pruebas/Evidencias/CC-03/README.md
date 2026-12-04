@@ -110,9 +110,9 @@ Inicio del bloque → Ejecutar consulta SELECT y fetch() → ¿Producto encontra
 
 | ID | Entrada | Resultado esperado | Estado |
 | --- | --- | --- | --- |
-| CP-01 | ID de producto inexistente o no disponible | Excepción `RuntimeException` ("Uno de los productos no está disponible.") | No ejecutado |
+| CP-01 | ID de producto inexistente o no disponible | Excepción `RuntimeException` ("Uno de los productos no está disponible.") | Aprobado |
 | CP-02 | ID de producto existente con precio negativo (ej. `-10.00`) | Excepción `RuntimeException` ("Precio de producto inválido.") | No ejecutado |
-| CP-03 | ID de producto existente, disponible y con precio válido (ej. `85.00`) | Retorna datos válidos y continúa el pedido | No ejecutado |
+| CP-03 | ID de producto existente, disponible y con precio válido (ej. `85.00`) | Retorna datos válidos y continúa el pedido | Aprobado |
 | CP-04 | ID no numérico o igual a 0 | No encuentra coincidencia y lanza `RuntimeException` | No ejecutado |
 
 ## Casos de prueba sistemáticos
