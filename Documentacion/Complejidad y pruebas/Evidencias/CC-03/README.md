@@ -153,7 +153,8 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 
 ### Evidencia CP-03 (Producto encontrado y pedido registrado)
 [CP-03.png]
-[CP-03.2]
+
+[CP-03.2.png]
 
 ### Muestra en base de datos
 [BDCP.png]
