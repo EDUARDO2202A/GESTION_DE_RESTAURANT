@@ -152,10 +152,10 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 *(Pega aquí la captura del mensaje de error)*
 
 ### Evidencia CP-03 (Producto encontrado y pedido registrado)
-*(Pega aquí la captura del pedido registrado)*
+[CP-03.png]
 
 ### Muestra en base de datos
-*(Pega aquí la captura de Supabase)*
+[BDCP.png]
 
 ## Conclusión
 
