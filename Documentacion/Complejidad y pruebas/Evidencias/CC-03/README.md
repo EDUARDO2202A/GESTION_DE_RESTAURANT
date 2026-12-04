@@ -157,7 +157,7 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 ![Producto con descripción](CP-03.4.png)
 
 3. Al confirmar el pedido, la consulta en la base de datos no devuelve el producto disponible (if (!$datos)), se detiene el proceso y el sistema rechaza la solicitud.
-
+   
 ![Producto con descripción](CP-03.5.png)
 
 ### Evidencia CP-03 (Producto encontrado y pedido registrado)
@@ -166,6 +166,7 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 ![Producto con descripción](CP-03.png)
 
 2. Detalle del pedido confirmado en la interfaz del sistema.
+   
 ![Producto con descripción](CP-03.2.png)
 
 ### Muestra en base de datos
