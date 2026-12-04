@@ -149,10 +149,14 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 ## Evidencias
 
 ### Evidencia CP-01 (Producto no disponible)
+
+1. El cliente agrega la **Hamburguesa Doble Queso** al carrito y llena sus datos de entrega mientras el producto aún está disponible.
 ![Producto con descripción](CP-03.3.png)
 
+2. Antes de confirmar el pedido, se pausa el producto desde Gestión del Menú y cambia a estado **Agotado**.
 ![Producto con descripción](CP-03.4.png)
 
+3. Al confirmar el pedido, la consulta en la base de datos no devuelve el producto disponible (if (!$datos)), se detiene el proceso y el sistema rechaza la solicitud.
 ![Producto con descripción](CP-03.5.png)
 
 ### Evidencia CP-03 (Producto encontrado y pedido registrado)
