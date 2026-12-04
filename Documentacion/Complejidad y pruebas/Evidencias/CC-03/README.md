@@ -156,7 +156,8 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 2. Antes de confirmar el pedido, se pausa el producto desde Gestión del Menú y cambia a estado **Agotado**.
 ![Producto con descripción](CP-03.4.png)
 
-3. Al confirmar el pedido, la consulta en la base de datos no devuelve el producto disponible (if (!$datos)), se detiene el proceso y el sistema rechaza la solicitud.
+3. Al confirmar el pedido, la consulta en la base de datos no devuelve el producto disponible (if (!$datos)), se detiene el proceso
+   y el sistema rechaza la solicitud.
 ![Producto con descripción](CP-03.5.png)
 
 ### Evidencia CP-03 (Producto encontrado y pedido registrado)
