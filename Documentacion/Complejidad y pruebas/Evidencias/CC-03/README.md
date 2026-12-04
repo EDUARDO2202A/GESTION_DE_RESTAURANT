@@ -149,7 +149,11 @@ Verificar que el bloque de búsqueda de productos responda correctamente ante pr
 ## Evidencias
 
 ### Evidencia CP-01 (Producto no disponible)
-*(Pega aquí la captura del mensaje de error)*
+![Producto con descripción](CP-03.3.png)
+
+![Producto con descripción](CP-03.4.png)
+
+![Producto con descripción](CP-03.5.png)
 
 ### Evidencia CP-03 (Producto encontrado y pedido registrado)
 ![Producto con descripción](CP-03.png)
