@@ -1,18 +1,19 @@
 <?php
 
+// Importación de archivos
 require_once __DIR__ . '/../config/verificar_sesion.php';
 require_once __DIR__ . '/../modelos/ReservacionModel.php';
 
-// Solo administrador y cajero
+// Verificación de sesión y roles
 verificarSesion(['administrador', 'cajero']);
 
-
+// Validación del método POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../vistas/reservaciones_pos.php');
     exit;
 }
 
-// Comprobar token de seguridad
+// Validación CSRF
 $token = $_POST['csrf'] ?? '';
 
 if (
@@ -24,20 +25,22 @@ if (
     exit;
 }
 
-// Obtener datos
+// Obtener acción
 $accion = $_POST['accion'] ?? '';
 
+// Identificador de la reservación
 $idReservacion = filter_var(
     $_POST['id_reservacion'] ?? null,
     FILTER_VALIDATE_INT
 );
 
+// Identificador de la mesa
 $idMesa = filter_var(
     $_POST['id_mesa'] ?? null,
     FILTER_VALIDATE_INT
 );
 
-// Validaciones
+// Validación de datos y acciones permitidas
 if (
     $idReservacion === false ||
     $idReservacion === null ||
@@ -48,10 +51,13 @@ if (
     exit;
 }
 
+// Gestión de reservaciones
 try {
 
+    // Inicialización del modelo
     $modelo = new ReservacionModel();
 
+    // Confirmar o rechazar reservación y asignar mesa
     $modelo->gestionar(
         $idReservacion,
         $accion,
@@ -60,17 +66,20 @@ try {
             : null
     );
 
+    // Redirección de operación exitosa
     header(
         'Location: ../vistas/reservaciones_pos.php?ok=' .
         $accion
     );
     exit;
 
+// Manejo de errores
 } catch (Throwable $e) {
 
-    // Registrar el error técnico en el servidor
+    // Registro de errores en el servidor
     error_log('Error de reservaciones: ' . $e->getMessage());
 
+    // Redirección por error
     header(
         'Location: ../vistas/reservaciones_pos.php?error=operacion'
     );

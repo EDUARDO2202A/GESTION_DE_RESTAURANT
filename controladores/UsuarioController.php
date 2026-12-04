@@ -1,11 +1,13 @@
 <?php
 
+
 require_once __DIR__ . '/../config/verificar_sesion.php';
 require_once __DIR__ . '/../modelos/UsuarioModel.php';
 
-// Solo administradores.
+
 verificarSesion(['administrador']);
 
+// Validación del método POST
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($metodo !== 'POST') {
@@ -13,7 +15,7 @@ if ($metodo !== 'POST') {
     exit;
 }
 
-// Verificar el token antes de procesar acciones.
+
 $tokenRecibido = $_POST['csrf_usuarios'] ?? '';
 
 if (
@@ -28,10 +30,11 @@ if (
     exit;
 }
 
-$modelo = new UsuarioModel();
 
+$modelo = new UsuarioModel();
 $accion = $_POST['accion'] ?? '';
-// Centralizar las redirecciones.
+
+// Función de redirección
 function redirigirUsuarios(string $tipo, string $mensaje): void {
 
     header(
@@ -42,7 +45,7 @@ function redirigirUsuarios(string $tipo, string $mensaje): void {
     exit;
 }
 
-// Leer datos comunes de creación y edición.
+// Obtener datos del usuario
 function obtenerDatosUsuario(): array {
 
     $campos = [
@@ -54,6 +57,7 @@ function obtenerDatosUsuario(): array {
 
     $datos = [];
 
+    // Recorrido y limpieza de campos
     foreach ($campos as $campo) {
         $valor = $_POST[$campo] ?? '';
 
@@ -66,6 +70,7 @@ function obtenerDatosUsuario(): array {
             : trim($valor);
     }
 
+    // Identificador del rol
     $datos['id_rol'] = filter_var(
         $_POST['id_rol'] ?? null,
         FILTER_VALIDATE_INT
@@ -74,12 +79,13 @@ function obtenerDatosUsuario(): array {
     return $datos;
 }
 
-// Validar los campos obligatorios.
+// Validación de datos del usuario
 function datosUsuarioValidos(
     array $datos,
     bool $requiereContrasena = false
 ): bool {
 
+    // Campos obligatorios
     if (
         !$datos['id_rol'] ||
         $datos['id_rol'] <= 0 ||
@@ -90,6 +96,7 @@ function datosUsuarioValidos(
         return false;
     }
 
+    // Validación de contraseña
     if (
         $requiereContrasena &&
         $datos['contrasena'] === ''
@@ -100,9 +107,10 @@ function datosUsuarioValidos(
     return true;
 }
 
+// Gestión de usuarios
 try {
 
-    // CREAR USUARIO
+    // Crear usuario
     if ($accion === 'crear' && $metodo === 'POST') {
 
         $datos = obtenerDatosUsuario();
@@ -111,6 +119,7 @@ try {
             redirigirUsuarios('error', 'campos');
         }
 
+        // Guardar nuevo usuario
         $creado = $modelo->crear(
             $datos['id_rol'],
             $datos['nombre'],
@@ -126,7 +135,7 @@ try {
         redirigirUsuarios('ok', 'creado');
     }
 
-    // EDITAR USUARIO
+    // Editar usuario
     if ($accion === 'editar' && $metodo === 'POST') {
 
         $id = filter_var(
@@ -136,6 +145,7 @@ try {
 
         $datos = obtenerDatosUsuario();
 
+        // Validación de datos de edición
         if (
             !$id ||
             $id <= 0 ||
@@ -144,11 +154,12 @@ try {
             redirigirUsuarios('error', 'campos');
         }
 
-        // Evitar indicar éxito para un ID inexistente.
+        // Verificación de existencia del usuario
         if (!$modelo->obtenerPorId($id)) {
             redirigirUsuarios('error', 'campos');
         }
 
+        // Actualizar datos del usuario
         $actualizado = $modelo->actualizar(
             $id,
             $datos['id_rol'],
@@ -165,9 +176,7 @@ try {
         redirigirUsuarios('ok', 'editado');
     }
 
-    // CAMBIAR ESTADO
-    // Compatibilidad temporal con enlaces GET
-    // existentes en usuarios_pos.php.
+    // Cambiar estado del usuario mediante GET
     if ($accion === 'toggle' && $metodo === 'GET') {
 
         $id = filter_var(
@@ -179,11 +188,12 @@ try {
             redirigirUsuarios('error', 'campos');
         }
 
-        // El administrador no puede desactivarse.
+        // Protección de la propia cuenta
         if ($id === (int)$_SESSION['id_usuario']) {
             redirigirUsuarios('error', 'propio');
         }
 
+        // Activar o desactivar usuario
         $cambiado = $modelo->cambiarEstado($id);
 
         if (!$cambiado) {
@@ -192,52 +202,57 @@ try {
 
         redirigirUsuarios('ok', 'estado');
     }
-if ($accion === 'toggle' && $metodo === 'POST') {
 
-    $id = filter_var(
-        $_POST['id_usuario'] ?? null,
-        FILTER_VALIDATE_INT
-    );
+    // Cambiar estado del usuario mediante POST
+    if ($accion === 'toggle' && $metodo === 'POST') {
 
-    if (!$id || $id <= 0) {
-        redirigirUsuarios('error', 'campos');
+        $id = filter_var(
+            $_POST['id_usuario'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$id || $id <= 0) {
+            redirigirUsuarios('error', 'campos');
+        }
+
+        // Protección de la propia cuenta
+        if ($id === (int)$_SESSION['id_usuario']) {
+            redirigirUsuarios('error', 'propio');
+        }
+
+        // Verificación de existencia del usuario
+        if (!$modelo->obtenerPorId($id)) {
+            redirigirUsuarios('error', 'campos');
+        }
+
+        // Activar o desactivar usuario
+        $cambiado = $modelo->cambiarEstado($id);
+
+        if (!$cambiado) {
+            redirigirUsuarios('error', 'bd');
+        }
+
+        redirigirUsuarios('ok', 'estado');
     }
 
-    // Impedir modificar el estado de la propia cuenta.
-    if ($id === (int)$_SESSION['id_usuario']) {
-        redirigirUsuarios('error', 'propio');
-    }
-
-    // Verificar que exista el usuario.
-    if (!$modelo->obtenerPorId($id)) {
-        redirigirUsuarios('error', 'campos');
-    }
-
-    $cambiado = $modelo->cambiarEstado($id);
-
-    if (!$cambiado) {
-        redirigirUsuarios('error', 'bd');
-    }
-
-    redirigirUsuarios('ok', 'estado');
-}
-
-
+// Manejo de errores de base de datos
 } catch (PDOException $e) {
 
-    // PostgreSQL: 23505 indica una clave duplicada.
+    // Código de error PostgreSQL
     $codigo = $e->errorInfo[0] ?? $e->getCode();
 
+    // Validación de usuario duplicado
     if ((string)$codigo === '23505') {
         redirigirUsuarios('error', 'duplicado');
     }
 
-    // Registrar errores inesperados sin mostrarlos.
+    // Registro de errores
     error_log(
         'UsuarioController: ' . $e->getMessage()
     );
 
     redirigirUsuarios('error', 'bd');
+
 
 } catch (Throwable $e) {
 
@@ -248,6 +263,6 @@ if ($accion === 'toggle' && $metodo === 'POST') {
     redirigirUsuarios('error', 'bd');
 }
 
-// Acción no reconocida.
+
 header('Location: ../vistas/usuarios_pos.php');
 exit;

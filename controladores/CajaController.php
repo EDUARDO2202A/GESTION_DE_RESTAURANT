@@ -48,7 +48,7 @@ function responderCaja(
 
 try {
 
-    // ABRIR TURNO
+
     if (
         $accion === 'abrir_turno' &&
         $_SERVER['REQUEST_METHOD'] === 'POST'
@@ -78,7 +78,7 @@ try {
         exit;
     }
 
-    // CERRAR TURNO
+
     if (
         $accion === 'cerrar_turno' &&
         $_SERVER['REQUEST_METHOD'] === 'POST'
@@ -112,7 +112,7 @@ try {
         exit;
     }
 
-    // REGISTRAR PAGO
+
     if (
         $accion === 'registrar_pago' &&
         $_SERVER['REQUEST_METHOD'] === 'POST'
@@ -174,7 +174,7 @@ try {
             $monto
         );
 
-        // Respuesta sin redirección.
+
         if ($esAjax) {
             responderCaja(
                 true,
@@ -187,7 +187,7 @@ try {
             );
         }
 
-        // Respuesta tradicional.
+   
         header(
             'Location: ../vistas/caja_pos.php?ok=pagado&ticket='
             . $idPedido

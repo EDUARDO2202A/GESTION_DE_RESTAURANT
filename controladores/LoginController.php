@@ -29,7 +29,7 @@ function cerrarSesionPOS(): void {
     session_destroy();
 }
 
-// Nunca modificar la sesión desde enlaces GET.
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     redirigirLogin();
 }
@@ -41,7 +41,7 @@ if (!validarTokenCSRF($_POST['csrf_token'] ?? null)) {
 $accion = $_POST['accion'] ?? '';
 
 if ($accion === 'logout') {
-    // No permitir que un formulario anónimo cierre sesiones ajenas.
+
     if (!sesionIniciada()) {
         redirigirLogin();
     }
@@ -69,7 +69,7 @@ try {
     $modelo = new UsuarioModel();
     $datos = $modelo->obtenerPorUsuario($usuario);
 
-    // Respuesta uniforme para usuarios inexistentes, inactivos o clave incorrecta.
+
     if (!$datos
         || !filter_var($datos['activo'], FILTER_VALIDATE_BOOLEAN)
         || !is_string($datos['contrasena_hash'] ?? null)
